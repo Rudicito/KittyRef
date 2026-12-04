@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using KittyRef.Core.Api;
+using KittyRef.Core.Api.Models;
 using KittyRef.Core.Chat;
 using KittyRef.Core.Models;
 using KittyRef.Core.Models.Chat;
+using KittyRef.Core.Models.RoomEvents;
 using KittyRef.Core.Referee;
 using KittyRef.Core.Referee.Models;
 using KittyRef.Core.Referee.Models.Events;
@@ -28,15 +30,15 @@ public class RoomManager : IDisposable
 
     private readonly RefereeHub refereeHub;
     private readonly ChatHub chatHub;
-    private readonly OsuApiClient api;
+    private readonly CachedApi cache;
 
     public RoomManager(RefereeHub refereeHub, ChatHub chatHub, OsuApiClient api, Action<Action> post, ILogger<RoomManager> logger)
     {
         this.refereeHub = refereeHub;
         this.chatHub = chatHub;
-        this.api = api;
         this.post = post;
         this.logger = logger;
+        cache = new CachedApi(api, null); //todo: add logger
         rooms = new Dictionary<long, Room>();
         listRoom = new Dictionary<long, RoomInfo>();
 
@@ -49,7 +51,18 @@ public class RoomManager : IDisposable
 
         post(() =>
         {
-            rooms.Add(response.RoomId, new Room(refereeHub.Hub, response));
+            var room = new Room(refereeHub.Hub, response);
+            rooms.Add(response.RoomId, room);
+
+            var users = room.Players
+                .Concat<User>(room.Referees)
+                .Concat(room.bannedUsers)
+                .ToList();
+
+            var beatmaps = room.BeatmapQueue;
+
+            loadUsers(room, users.Select<User, int>(u => u.UserId).ToArray(), users);
+            loadBeatmaps(room, beatmaps.Select(b => b.BeatmapId), beatmaps);
         });
     }
 
@@ -134,7 +147,9 @@ public class RoomManager : IDisposable
 
             room.players.Add(player);
 
-            _ = fetchUsernameAsync(player, e.RoomId, room.Lifetime);
+            var roomEvent = new RoomEvent("{0} joined the room", new UserRef((int)e.UserId));
+            room.EventLog.add(roomEvent);
+            loadUsers(room, [(int)e.UserId], [player], [roomEvent]);
         });
     }
 
@@ -143,7 +158,10 @@ public class RoomManager : IDisposable
         updateRoom(e.RoomId, room =>
         {
             var player = room.GetPlayer(e.UserId);
-            if (player != null) room.players.Remove(player);
+            if (player == null) return;
+
+            room.players.Remove(player);
+            addRoomEvent(room, new RoomEvent("{0} left the room", new UserRef((int)e.UserId)));
         });
     }
 
@@ -151,8 +169,12 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
-            var player = room.GetPlayer(e.KickedUserId);
-            if (player != null) room.players.Remove(player);
+            var roomEvent = new RoomEvent("{0} has been kicked by {1}",
+                new UserRef((int)e.KickedUserId), new UserRef((int)e.KickingUserId));
+
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [(int)e.KickedUserId, (int)e.KickingUserId], null, [roomEvent]);
         });
     }
 
@@ -160,14 +182,19 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
-            var user = new User
+            var user = new BannedUser
             {
                 UserId = (int)e.BannedUserId,
             };
 
             room.bannedUsers.Add(user);
 
-            _ = fetchUsernameAsync(user, e.RoomId, room.Lifetime);
+            var roomEvent = new RoomEvent("{0} has been banned by {1}",
+                new UserRef((int)e.BannedUserId), new UserRef((int)e.BanningUserId));
+
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [(int)e.BannedUserId, (int)e.BanningUserId], [user], [roomEvent]);
         });
     }
 
@@ -175,14 +202,17 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
-            var user = new User
+            var referee = new Models.Referee
             {
                 UserId = e.UserId
             };
 
-            room.referees.Add(user);
+            room.addReferee(referee);
 
-            _ = fetchUsernameAsync(user, e.RoomId, room.Lifetime);
+            var roomEvent = new RoomEvent("{0} is now a referee", new UserRef(e.UserId));
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], [referee], [roomEvent]);
         });
     }
 
@@ -191,7 +221,12 @@ public class RoomManager : IDisposable
         updateRoom(e.RoomId, room =>
         {
             var referee = room.referees.FirstOrDefault(r => r.UserId == e.UserId);
-            if (referee != null) room.referees.Remove(referee);
+            if (referee != null) room.removeReferee(referee);
+
+            var roomEvent = new RoomEvent("{0} is no longer a referee", new UserRef(e.UserId));
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], null, [roomEvent]);
         });
     }
 
@@ -199,6 +234,9 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            room.EventLog.add(
+                new RoomEvent("A referee invite was sent")
+            );
         });
     }
 
@@ -206,6 +244,21 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            var roomEvents = new List<RoomEvent>();
+
+            if (room.Name != e.Name)
+                roomEvents.Add(new RoomEvent($"Room name changed to \"{e.Name}\""));
+            if (room.Password != e.Password)
+                roomEvents.Add(new RoomEvent("Room password changed"));
+            if (room.Type != e.Type)
+                roomEvents.Add(new RoomEvent($"Room type changed to {e.Type}"));
+            if (room.QueueMode != e.QueueMode)
+                roomEvents.Add(new RoomEvent($"Room queue mode changed to {e.QueueMode}"));
+            if (room.MaxParticipants != e.MaxParticipants)
+                roomEvents.Add(new RoomEvent($"Room max participants changed to {e.MaxParticipants}"));
+
+            room.EventLog.add(roomEvents.ToArray());
+
             room.Name = e.Name;
             room.Password = e.Password;
             room.Type = e.Type;
@@ -218,6 +271,26 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            var roomEvents = new List<RoomEvent>();
+
+            if (room.Type != e.StateDto.Type)
+                roomEvents.Add(new RoomEvent($"Match type changed to {e.StateDto.Type}"));
+            if (room.Locked != e.StateDto.Locked)
+                roomEvents.Add(new RoomEvent(e.StateDto.Locked ? "Room locked" : "Room unlocked"));
+
+            // Slots
+            int?[]? oldSlots = room.Slots;
+            int?[]? newSlots = e.StateDto.Slots;
+
+            if (oldSlots == null && newSlots != null)
+                roomEvents.Add(new RoomEvent("Slots enabled"));
+            else if (oldSlots != null && newSlots == null)
+                roomEvents.Add(new RoomEvent("Slots disabled"));
+            else if (oldSlots != null && newSlots != null && !oldSlots.SequenceEqual(newSlots))
+                roomEvents.Add(new RoomEvent("Slots modified")); //todo: be more precised?
+
+            room.EventLog.add(roomEvents.ToArray());
+
             room.Type = e.StateDto.Type;
             room.Locked = e.StateDto.Locked;
             room.Slots = e.StateDto.Slots?.ToArray();
@@ -228,7 +301,14 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
-            room.playlist.Add(e.PlaylistItemDto.FromDto());
+            var playlistItem = e.PlaylistItemDto.FromDto();
+            room.addPlaylistItem(playlistItem);
+
+            var roomEvent = new RoomEvent("Beatmap added in the queue : {0}",
+                new BeatmapRef(e.PlaylistItemDto.BeatmapId));
+            room.EventLog.add(roomEvent);
+
+            loadBeatmaps(room, [e.PlaylistItemDto.BeatmapId], [playlistItem], [roomEvent]);
         });
     }
 
@@ -241,6 +321,9 @@ public class RoomManager : IDisposable
             var pi = room.GetPlaylistItem(dto.PlaylistItemId);
             if (pi == null) return;
 
+            //todo: maybe replace pi with newPi instead of changing the values, or at least reset api values (ar, od, cs...).
+            // ar, od etc are currently not stored, so code is okay rn?
+
             pi.Ruleset = newPi.Ruleset;
             pi.BeatmapId = newPi.BeatmapId;
             pi.requiredMods = newPi.requiredMods;
@@ -248,6 +331,11 @@ public class RoomManager : IDisposable
             pi.Freestyle = newPi.Freestyle;
             pi.WasPlayed = newPi.WasPlayed;
             pi.Order = newPi.Order;
+
+            var roomEvent = new RoomEvent("Beatmap modified in the queue : {0}",
+                new BeatmapRef(e.PlaylistItemDto.BeatmapId));
+            room.EventLog.add(roomEvent);
+            loadBeatmaps(room, [e.PlaylistItemDto.BeatmapId], [pi], [roomEvent]);
         });
     }
 
@@ -256,7 +344,21 @@ public class RoomManager : IDisposable
         updateRoom(e.RoomId, room =>
         {
             var playlistItem = room.GetPlaylistItem(e.PlaylistItemId);
-            if (playlistItem != null) room.playlist.Remove(playlistItem);
+
+            if (playlistItem != null)
+            {
+                room.playlist.Remove(playlistItem);
+                var roomEvent = new RoomEvent("Beatmap removed in the queue : {0}",
+                    new BeatmapRef(playlistItem.BeatmapId));
+                room.EventLog.add(roomEvent);
+                loadBeatmaps(room, [playlistItem.BeatmapId], null, [roomEvent]);
+            }
+            else
+            {
+                // We don't have the beatmap id here
+                var roomEvent = new RoomEvent("Beatmap removed in the queue");
+                room.EventLog.add(roomEvent);
+            }
         });
     }
 
@@ -264,6 +366,7 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            room.EventLog.add(new RoomEvent($"Rolled {e.Result} points out of {e.Max}"));
         });
     }
 
@@ -273,6 +376,11 @@ public class RoomManager : IDisposable
         {
             var player = room.GetPlayer(e.UserId);
             player?.Status = e.Status;
+
+            var roomEvent = new RoomEvent($"{{0}} status changed to {e.Status}", new UserRef(e.UserId));
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], player != null ? [player] : null, [roomEvent]);
         });
     }
 
@@ -285,6 +393,8 @@ public class RoomManager : IDisposable
 
             var player = room.GetPlayer(e.UserId);
             player?.UserMods = e.UserMods.Select(m => m.FromDto(ruleset)).ToList();
+
+            //todo: add eventRoom
         });
     }
 
@@ -297,6 +407,8 @@ public class RoomManager : IDisposable
 
             player.Ruleset = e.RulesetId == null ? null : RulesetMapping.ToRuleset(e.RulesetId.Value);
             player.BeatmapId = e.BeatmapId;
+
+            //todo: add eventRoom
         });
     }
 
@@ -306,6 +418,8 @@ public class RoomManager : IDisposable
         {
             var player = room.GetPlayer(e.UserId);
             player?.Team = e.Team;
+
+            //todo: add eventRoom
         });
     }
 
@@ -319,14 +433,16 @@ public class RoomManager : IDisposable
             {
                 case CountdownType.MatchStart:
                     room.MatchStartCountdown = new Countdown(e.CountdownId, e.Seconds, now);
+                    room.EventLog.add(new RoomEvent($"Match countdown of {e.Seconds} seconds started"));
                     break;
 
                 case CountdownType.ServerShuttingDown:
                     room.ServerShuttingDownCountdown = new Countdown(e.CountdownId, e.Seconds, now);
+                    room.EventLog.add(new RoomEvent($"Server shutting down countdown of {e.Seconds} seconds started"));
                     break;
 
                 default:
-                    logger.LogWarning("Unknow countdown type received {Type} (ID: {CountdownId}) in room {RoomId}", e.Type, e.CountdownId, e.RoomId);
+                    logger.LogWarning("Unknown countdown type received {Type} (ID: {CountdownId}) in room {RoomId}", e.Type, e.CountdownId, e.RoomId);
                     break;
             }
         });
@@ -344,6 +460,7 @@ public class RoomManager : IDisposable
                         room.MatchStartCountdown = null;
                         room.NotifyChanged();
                     }
+                    room.EventLog.add(new RoomEvent("Match countdown aborted"));
                     break;
 
                 case CountdownType.ServerShuttingDown:
@@ -352,10 +469,11 @@ public class RoomManager : IDisposable
                         room.ServerShuttingDownCountdown = null;
                         room.NotifyChanged();
                     }
+                    room.EventLog.add(new RoomEvent("Server shutting down countdown aborted"));
                     break;
 
                 default:
-                    logger.LogWarning("Unknow countdown type received {Type} (ID: {CountdownId}) in room {RoomId}", e.Type, e.CountdownId, e.RoomId);
+                    logger.LogWarning("Unknown countdown type received {Type} (ID: {CountdownId}) in room {RoomId}", e.Type, e.CountdownId, e.RoomId);
                     break;
             }
         }, false);
@@ -365,6 +483,7 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            room.EventLog.add(new RoomEvent("Match started"));
         });
     }
 
@@ -372,6 +491,7 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            room.EventLog.add(new RoomEvent("Match aborted"));
         });
     }
 
@@ -379,6 +499,7 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
+            room.EventLog.add(new RoomEvent("Match completed"));
         });
     }
 
@@ -389,7 +510,21 @@ public class RoomManager : IDisposable
             if (disposed)
                 return;
 
-            if (!rooms.TryGetValue(roomId, out var room))
+            if (!rooms.TryGetValue(roomId, out var room) || room.Lifetime.IsCancellationRequested)
+                return;
+
+            internalUpdateRoom(room, change, triggerChanged);
+        });
+    }
+
+    private void updateRoom(Room room, Action<Room> change, bool triggerChanged = true)
+    {
+        post(() =>
+        {
+            if (disposed)
+                return;
+
+            if (room.Lifetime.IsCancellationRequested)
                 return;
 
             internalUpdateRoom(room, change, triggerChanged);
@@ -406,7 +541,7 @@ public class RoomManager : IDisposable
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Failed to apply an event to room {RoomId}", room.RoomId);
+            logger.LogError(e, "Failed to update the room {RoomId}", room.RoomId);
         }
     }
 
@@ -448,35 +583,132 @@ public class RoomManager : IDisposable
         }
     }
 
-    private async Task fetchUsernameAsync(User user, long roomId, CancellationToken ct)
+    #endregion
+
+    #region Data loading
+
+    private void loadUsers(
+        Room room,
+        IEnumerable<int> ids,
+        IReadOnlyCollection<User>? users = null,
+        IReadOnlyCollection<RoomEvent>? events = null)
     {
-        try
+        int[] distinctIds = ids.Distinct().ToArray();
+        if (distinctIds.Length == 0 || (users == null && events == null))
+            return;
+
+        runSafely(room, "load users", async () =>
         {
-            var response = await api.GetUserAsync(user.UserId, cancellationToken: ct);
+            var dtos = await cache.GetUsers(distinctIds, room.Lifetime);
 
-            ct.ThrowIfCancellationRequested();
-
-            if (response.IsFailure)
+            updateRoom(room, _ =>
             {
-                logger.LogWarning("An error occurred while fetching a username for the user {UserId} : {Error}", user.UserId, response.Error);
-                return;
+                if (users != null)
+                {
+                    foreach (var user in users)
+                    {
+                        if (dtos.TryGetValue(user.UserId, out var dto))
+                        {
+                            populateUser(user, dto);
+                            triggerUserChange(user, room);
+                        }
+                    }
+                }
+
+                if (events != null)
+                {
+                    foreach (var roomEvent in events)
+                    foreach (int id in roomEvent.UserIds)
+                    {
+                        if (dtos.TryGetValue(id, out var dto))
+                            room.EventLog.resolveUser(roomEvent, id, dto.Username);
+                    }
+                }
+            });
+        });
+    }
+
+    private void loadBeatmaps(
+        Room room,
+        IEnumerable<int> ids,
+        IReadOnlyCollection<PlaylistItem>? beatmaps = null,
+        IReadOnlyCollection<RoomEvent>? events = null)
+    {
+        int[] distinctIds = ids.Distinct().ToArray();
+        if (distinctIds.Length == 0 || (beatmaps == null && events == null))
+            return;
+
+        runSafely(room, "load beatmaps", async () =>
+        {
+            var dtos = await cache.GetBeatmaps(distinctIds, room.Lifetime);
+
+            updateRoom(room, _ =>
+            {
+                if (beatmaps != null)
+                    foreach (var beatmap in beatmaps)
+                    {
+                        if (dtos.TryGetValue(beatmap.BeatmapId, out var dto))
+                        {
+                            populateBeatmap(beatmap, dto);
+                            room.notifyChangedPlaylistItem(beatmap);
+                        }
+                    }
+
+                if (events != null)
+                    foreach (var roomEvent in events)
+                    foreach (int id in roomEvent.BeatmapIds)
+                    {
+                        if (dtos.TryGetValue(id, out var dto))
+                            room.EventLog.resolveBeatmap(roomEvent, id, dto.Title);
+                    }
+            });
+        });
+    }
+
+    private void runSafely(Room room, string what, Func<Task> work)
+    {
+        _ = run();
+        return;
+
+        async Task run()
+        {
+            try
+            {
+                await work();
             }
-
-            user.Username = response.Value?.Username;
-
-            if (rooms.TryGetValue(roomId, out var room))
-                room.NotifyChanged();
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-        }
-        catch (Exception e)
-        {
-            logger.LogError(e, "An unexpected exception occurred while fetching a username of a user");
+            catch (OperationCanceledException) when (room.Lifetime.IsCancellationRequested) { }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Failed to {What} for room {RoomId}", what, room.RoomId);
+            }
         }
     }
 
-    #endregion
+    private void populateUser(User user, UserDto dto)
+    {
+        user.Username = dto.Username;
+    }
+
+    private void populateBeatmap(PlaylistItem beatmap, BeatmapDto dto)
+    {
+        beatmap.Title = dto.Title;
+    }
+
+    private void triggerUserChange(User user, Room room)
+    {
+        switch (user)
+        {
+            case Player p:
+                room.notifyChangedPlayer(p);
+                break;
+
+            case Models.Referee r:
+                room.notifyChangedReferee(r);
+                break;
+        }
+    }
+
+#endregion
 
     private bool disposed;
 

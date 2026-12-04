@@ -69,7 +69,7 @@ public class ChatChannel
                 replaceMessage(localMessage, m);
         }
 
-        incoming = messages.Except(incoming).ToArray();
+        incoming = incoming.Except(messages).ToArray();
 
         if (incoming.Length == 0) return;
 

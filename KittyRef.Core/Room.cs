@@ -21,6 +21,7 @@ public class Room : IDisposable
     private readonly IRefereeHubServer hub;
     private readonly IApiRoom api;
     private readonly ILogger logger;
+    public readonly RoomEventLog EventLog;
 
     private CancellationTokenSource cts;
 
@@ -122,16 +123,16 @@ public class Room : IDisposable
     /// <remarks>
     /// This is not a list of connected referees: they are not necessarily in the room.
     /// </remarks>
-    public IReadOnlyList<User> Referees => referees;
+    public IReadOnlyList<Models.Referee> Referees => referees;
 
-    internal List<User> referees = [];
+    internal List<Models.Referee> referees = [];
 
     /// <summary>
     /// The list of banned users.
     /// </summary>
-    public IReadOnlyList<User> BannedUsers => bannedUsers;
+    public IReadOnlyList<BannedUser> BannedUsers => bannedUsers;
 
-    internal List<User> bannedUsers = [];
+    internal List<BannedUser> bannedUsers = [];
 
     /// <summary>
     /// The countdown announcing the server shut down.
@@ -142,6 +143,94 @@ public class Room : IDisposable
     /// The countdown for the start of the match.
     /// </summary>
     public Countdown? MatchStartCountdown { get; internal set; }
+
+    #region List events and helper
+
+    public event Action<Player>? PlayerAdded;
+    public event Action<Player>? PlayerRemoved;
+    public event Action<Player>? PlayerChanged;
+
+    public event Action<Models.Referee>? RefereeAdded;
+    public event Action<Models.Referee>? RefereeRemoved;
+    public event Action<Models.Referee>? RefereeChanged;
+
+    public event Action<BannedUser>? BannedUserAdded;
+    public event Action<BannedUser>? BannedUserRemoved;
+    public event Action<BannedUser>? BannedUserChanged;
+
+    public event Action<PlaylistItem>? PlaylistItemAdded;
+    public event Action<PlaylistItem>? PlaylistItemRemoved;
+    public event Action<PlaylistItem>? PlaylistItemChanged;
+
+    internal void addPlayer(Player player)
+    {
+        players.Add(player);
+        PlayerAdded?.Invoke(player);
+    }
+
+    internal void removePlayer(Player player)
+    {
+        players.Remove(player);
+        PlayerRemoved?.Invoke(player);
+    }
+
+    internal void notifyChangedPlayer(Player player)
+    {
+        PlayerChanged?.Invoke(player);
+    }
+
+    internal void addReferee(Models.Referee referee)
+    {
+        referees.Add(referee);
+        RefereeAdded?.Invoke(referee);
+    }
+
+    internal void removeReferee(Models.Referee referee)
+    {
+        referees.Remove(referee);
+        RefereeRemoved?.Invoke(referee);
+    }
+
+    internal void notifyChangedReferee(Models.Referee referee)
+    {
+        RefereeChanged?.Invoke(referee);
+    }
+
+    internal void addBannedUser(BannedUser user)
+    {
+        bannedUsers.Add(user);
+        BannedUserAdded?.Invoke(user);
+    }
+
+    internal void removeBannedUser(BannedUser user)
+    {
+        bannedUsers.Remove(user);
+        BannedUserRemoved?.Invoke(user);
+    }
+
+    internal void notifyChangedBannedUser(BannedUser user)
+    {
+        BannedUserChanged?.Invoke(user);
+    }
+
+    internal void addPlaylistItem(PlaylistItem item)
+    {
+        playlist.Add(item);
+        PlaylistItemAdded?.Invoke(item);
+    }
+
+    internal void removePlaylistItem(PlaylistItem item)
+    {
+        playlist.Remove(item);
+        PlaylistItemRemoved?.Invoke(item);
+    }
+
+    internal void notifyChangedPlaylistItem(PlaylistItem item)
+    {
+        PlaylistItemChanged?.Invoke(item);
+    }
+
+    #endregion
 
     /// <summary>
     /// Raised whenever a property changes.
@@ -155,6 +244,7 @@ public class Room : IDisposable
         this.hub = hub;
         this.logger = logger;
         this.api = api;
+        EventLog = new RoomEventLog();
         cts = new CancellationTokenSource();
 
         chatChannel = new ChatChannel(-1);
@@ -165,6 +255,7 @@ public class Room : IDisposable
         this.hub = hub;
         this.api = api;
         this.logger = logger;
+        EventLog = new RoomEventLog();
         cts = new CancellationTokenSource();
 
         RoomId = response.RoomId;
@@ -176,7 +267,7 @@ public class Room : IDisposable
         Locked = response.StateDto.Locked;
         Slots = response.StateDto.Slots;
         QueueMode = response.QueueMode;
-        referees = response.Referees.Select(r => new User{UserId = r.UserId}).ToList();
+        referees = response.Referees.Select(r => new Models.Referee{UserId = r.UserId}).ToList();
 
         playlist = response.Playlist.Select(PlaylistItemMapping.FromDto).ToList();
 

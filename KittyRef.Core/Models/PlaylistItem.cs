@@ -11,6 +11,11 @@ namespace KittyRef.Core.Models
         public long PlaylistItemId { get; internal set; }
 
         /// <summary>
+        /// The title of the beatmap.
+        /// </summary>
+        public string? Title { get; internal set; }
+
+        /// <summary>
         /// The ruleset set of the playlist item.
         /// </summary>
         public Ruleset Ruleset { get; internal set; }
