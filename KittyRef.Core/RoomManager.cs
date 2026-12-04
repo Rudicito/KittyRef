@@ -12,6 +12,7 @@ using KittyRef.Core.Referee;
 using KittyRef.Core.Referee.Models;
 using KittyRef.Core.Referee.Models.Events;
 using KittyRef.Core.Referee.Models.Mapping;
+using KittyRef.Core.Utils;
 using Microsoft.Extensions.Logging;
 using osu.NET;
 
@@ -61,7 +62,7 @@ public class RoomManager : IDisposable
 
             var beatmaps = room.BeatmapQueue;
 
-            loadUsers(room, users.Select<User, int>(u => u.UserId).ToArray(), users);
+            loadUsers(room, users.Select(u => u.UserId).ToArray(), users);
             loadBeatmaps(room, beatmaps.Select(b => b.BeatmapId), beatmaps);
         });
     }
@@ -161,7 +162,11 @@ public class RoomManager : IDisposable
             if (player == null) return;
 
             room.players.Remove(player);
-            addRoomEvent(room, new RoomEvent("{0} left the room", new UserRef((int)e.UserId)));
+
+            var roomEvent = new RoomEvent("{0} left the room", new UserRef((int)e.UserId));
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [(int)e.UserId], null, [roomEvent]);
         });
     }
 
@@ -392,9 +397,15 @@ public class RoomManager : IDisposable
                           ?? throw new Exception("User mods changed while Beatmap queue empty.");
 
             var player = room.GetPlayer(e.UserId);
-            player?.UserMods = e.UserMods.Select(m => m.FromDto(ruleset)).ToList();
+            var mods = e.UserMods.Select(m => m.FromDto(ruleset)).ToList();
+            player?.UserMods = mods;
 
-            //todo: add eventRoom
+            var roomEvent = new RoomEvent($"{{0}} changed their mods to {mods.GetModsWithSettings()}",
+                new UserRef(e.UserId));
+
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], null, [roomEvent]);
         });
     }
 
@@ -405,10 +416,57 @@ public class RoomManager : IDisposable
             var player = room.GetPlayer(e.UserId);
             if (player == null) return;
 
-            player.Ruleset = e.RulesetId == null ? null : RulesetMapping.ToRuleset(e.RulesetId.Value);
-            player.BeatmapId = e.BeatmapId;
+            Ruleset? ruleset = e.RulesetId == null ? null : RulesetMapping.ToRuleset(e.RulesetId.Value);
+            int? beatmapId = e.BeatmapId;
 
-            //todo: add eventRoom
+            bool rulesetChanged = player.Ruleset != ruleset;
+            bool beatmapChanged = player.BeatmapId != beatmapId;
+            if (!rulesetChanged && !beatmapChanged) return;
+
+            player.Ruleset = ruleset;
+            player.BeatmapId = beatmapId;
+
+            bool showBeatmap = beatmapChanged && beatmapId != null;
+            bool showRuleset = rulesetChanged && ruleset != null;
+
+            RoomEvent roomEvent;
+
+            if (beatmapId == null && ruleset == null)
+            {
+                roomEvent = new RoomEvent("{0} reset their style", new UserRef(e.UserId));
+            }
+            else if (showBeatmap && showRuleset)
+            {
+                roomEvent = new RoomEvent($"{{0}} changed their difficulty to {{1}} and ruleset to {ruleset!.Value}",
+                    new UserRef(e.UserId), new BeatmapRef(beatmapId!.Value));
+            }
+            else if (showBeatmap)
+            {
+                roomEvent = new RoomEvent("{0} changed their difficulty to {1}",
+                    new UserRef(e.UserId), new BeatmapRef(beatmapId!.Value));
+            }
+            else if (showRuleset)
+            {
+                roomEvent = new RoomEvent($"{{0}} changed their ruleset to {ruleset!.Value}",
+                    new UserRef(e.UserId));
+            }
+            else if (rulesetChanged && ruleset == null)
+            {
+                roomEvent = new RoomEvent("{0} reset their ruleset",
+                    new UserRef(e.UserId));
+            }
+            else
+            {
+                roomEvent = new RoomEvent("{0} reset their difficulty",
+                    new UserRef(e.UserId));
+            }
+
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], null, [roomEvent]);
+
+            if (showBeatmap)
+                loadBeatmaps(room, [beatmapId!.Value], null, [roomEvent]);
         });
     }
 
@@ -419,7 +477,10 @@ public class RoomManager : IDisposable
             var player = room.GetPlayer(e.UserId);
             player?.Team = e.Team;
 
-            //todo: add eventRoom
+            var roomEvent = new RoomEvent($"{{0}} move to {e.Team} team",
+                new UserRef(e.UserId));
+
+            loadUsers(room, [e.UserId], player != null ? [player] : null, [roomEvent]);
         });
     }
 
@@ -710,7 +771,7 @@ public class RoomManager : IDisposable
 
 #endregion
 
-    private bool disposed;
+    private volatile bool disposed;
 
     public void Dispose()
     {
@@ -721,6 +782,8 @@ public class RoomManager : IDisposable
             room.Value.Dispose();
 
         removeEventRouter();
+
+        cache.Dispose();
 
         GC.SuppressFinalize(this);
     }

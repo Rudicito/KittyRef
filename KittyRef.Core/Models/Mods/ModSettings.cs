@@ -44,7 +44,7 @@ public abstract class ModSetting<T> : ModSetting
         set => this.value = Normalize(value);
     }
 
-    protected virtual T Normalize(T rawValue) => value;
+    protected virtual T Normalize(T rawValue) => rawValue;
 
     public override object? ObjectValue => value;
     public override bool IsDefault => EqualityComparer<T>.Default.Equals(value, Default);
@@ -62,7 +62,7 @@ public sealed class BoolSetting : ModSetting<bool>
 
     internal override bool trySetFromJson(JsonElement raw)
     {
-        if (raw.ValueKind != JsonValueKind.True || raw.ValueKind != JsonValueKind.False) return false;
+        if (raw.ValueKind != JsonValueKind.True && raw.ValueKind != JsonValueKind.False) return false;
         Value = raw.GetBoolean();
         return true;
     }
