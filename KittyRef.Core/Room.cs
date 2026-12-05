@@ -135,14 +135,19 @@ public class Room : IDisposable
     internal List<BannedUser> bannedUsers = [];
 
     /// <summary>
+    /// The countdown for the start of the match.
+    /// </summary>
+    public Countdown? MatchStartCountdown { get; internal set; }
+
+    /// <summary>
     /// The countdown announcing the server shut down.
     /// </summary>
     public Countdown? ServerShuttingDownCountdown { get; internal set; }
 
     /// <summary>
-    /// The countdown for the start of the match.
+    /// The countdown of the timer. It doesn't trigger any action when it ends.
     /// </summary>
-    public Countdown? MatchStartCountdown { get; internal set; }
+    public Countdown? TimerCountdown { get; internal set; }
 
     #region List events and helper
 
@@ -471,6 +476,24 @@ public class Room : IDisposable
         };
 
         return safeCall(() => hub.SetLockState(RoomId, request));
+    }
+
+    /// <inheritdoc cref="IRefereeHubServer.StartTimer"/>
+    public Task<bool> StartTimer(int duration = 30, string? reason = null)
+    {
+        var request = new StartTimerRequest
+        {
+            Reason = reason,
+            Duration = duration
+        };
+
+        return safeCall(() => hub.StartTimer(RoomId, request));
+    }
+
+    /// <inheritdoc cref="IRefereeHubServer.StopTimer"/>
+    public Task<bool> StopTimer()
+    {
+        return safeCall(() => hub.StopTimer(RoomId));
     }
 
     /// <inheritdoc cref="IRefereeHubServer.StartMatch"/>
