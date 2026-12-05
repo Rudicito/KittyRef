@@ -502,6 +502,14 @@ public class RoomManager : IDisposable
                     room.EventLog.add(new RoomEvent($"Server shutting down countdown of {e.Seconds} seconds started"));
                     break;
 
+                case CountdownType.Timer:
+                    room.TimerCountdown = new Countdown(e.CountdownId, e.Seconds, now);
+                    if (e.Reason != null && e.Reason.Trim() != string.Empty)
+                        room.EventLog.add(new RoomEvent($"Timer countdown of {e.Seconds} seconds named \"{e.Reason}\" started"));
+                    else
+                        room.EventLog.add(new RoomEvent($"Timer countdown of {e.Seconds} seconds started"));
+                    break;
+
                 default:
                     logger.LogWarning("Unknown countdown type received {Type} (ID: {CountdownId}) in room {RoomId}", e.Type, e.CountdownId, e.RoomId);
                     break;
@@ -531,6 +539,15 @@ public class RoomManager : IDisposable
                         room.NotifyChanged();
                     }
                     room.EventLog.add(new RoomEvent("Server shutting down countdown aborted"));
+                    break;
+
+                case CountdownType.Timer:
+                    if (room.TimerCountdown?.Id == e.CountdownId)
+                    {
+                        room.TimerCountdown = null;
+                        room.NotifyChanged();
+                    }
+                    room.EventLog.add(new RoomEvent("Timer countdown aborted"));
                     break;
 
                 default:

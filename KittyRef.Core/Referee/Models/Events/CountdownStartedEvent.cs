@@ -35,5 +35,12 @@ namespace KittyRef.Core.Referee.Models.Events
         /// </summary>
         [JsonPropertyName("type")]
         public CountdownType Type { get; set; }
+
+        /// <summary>
+        /// The reason for the countdown.
+        /// Only applicable and present if <see cref="Type"/> is <see cref="CountdownType.Timer"/>.
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
     }
 }
