@@ -11,6 +11,176 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme />
+        <Fluent2Theme />
     </Application.Styles>
+
+    <Application.Resources>
+        <Color x:Key="TeamColourRed">#AA1414</Color>
+        <Color x:Key="TeamColourBlue">#1462AA</Color>
+
+        <Color x:Key="PurpleLighter">#EEEEFF</Color>
+        <Color x:Key="PurpleLight">#AA88FF</Color>
+        <Color x:Key="PurpleLightAlternative">#CBA4DA</Color>
+        <Color x:Key="Purple">#8866EE</Color>
+        <Color x:Key="PurpleDark">#6644CC</Color>
+        <Color x:Key="PurpleDarkAlternative">#312436</Color>
+        <Color x:Key="PurpleDarker">#441188</Color>
+
+        <Color x:Key="PinkLighter">#FFDDEE</Color>
+        <Color x:Key="PinkLight">#FF99CC</Color>
+        <Color x:Key="Pink">#FF66AA</Color>
+        <Color x:Key="PinkDark">#CC5288</Color>
+        <Color x:Key="PinkDarker">#BB1177</Color>
+
+        <Color x:Key="BlueLighter">#DDFFFF</Color>
+        <Color x:Key="BlueLight">#99EEFF</Color>
+        <Color x:Key="Blue">#66CCFF</Color>
+        <Color x:Key="BlueDark">#44AADD</Color>
+        <Color x:Key="BlueDarker">#2299BB</Color>
+
+        <Color x:Key="YellowLighter">#FFFFDD</Color>
+        <Color x:Key="YellowLight">#FFDD55</Color>
+        <Color x:Key="Yellow">#FFCC22</Color>
+        <Color x:Key="YellowDark">#EEAA00</Color>
+        <Color x:Key="YellowDarker">#CC6600</Color>
+
+        <Color x:Key="GreenLighter">#EEFFCC</Color>
+        <Color x:Key="GreenLight">#B3D944</Color>
+        <Color x:Key="Green">#88B300</Color>
+        <Color x:Key="GreenDark">#668800</Color>
+        <Color x:Key="GreenDarker">#445500</Color>
+
+        <Color x:Key="Sky">#6BB5FF</Color>
+        <Color x:Key="GreySkyLighter">#C6E3F4</Color>
+        <Color x:Key="GreySkyLight">#8AB3CC</Color>
+        <Color x:Key="GreySky">#405461</Color>
+        <Color x:Key="GreySkyDark">#303D47</Color>
+        <Color x:Key="GreySkyDarker">#21272C</Color>
+
+        <Color x:Key="SeaFoam">#05FFA2</Color>
+        <Color x:Key="GreySeaFoamLighter">#9EBAB1</Color>
+        <Color x:Key="GreySeaFoamLight">#4D7365</Color>
+        <Color x:Key="GreySeaFoam">#33413C</Color>
+        <Color x:Key="GreySeaFoamDark">#2C3532</Color>
+        <Color x:Key="GreySeaFoamDarker">#1E2422</Color>
+
+        <Color x:Key="Cyan">#05F4FD</Color>
+        <Color x:Key="GreyCyanLighter">#77B1B3</Color>
+        <Color x:Key="GreyCyanLight">#436D6F</Color>
+        <Color x:Key="GreyCyan">#293D3E</Color>
+        <Color x:Key="GreyCyanDark">#243536</Color>
+        <Color x:Key="GreyCyanDarker">#1E2929</Color>
+
+        <Color x:Key="Lime">#82FF05</Color>
+        <Color x:Key="GreyLimeLighter">#DEFF87</Color>
+        <Color x:Key="GreyLimeLight">#657259</Color>
+        <Color x:Key="GreyLime">#3F443A</Color>
+        <Color x:Key="GreyLimeDark">#32352E</Color>
+        <Color x:Key="GreyLimeDarker">#2E302B</Color>
+
+        <Color x:Key="Violet">#BF04FF</Color>
+        <Color x:Key="GreyVioletLighter">#EBB8FE</Color>
+        <Color x:Key="GreyVioletLight">#685370</Color>
+        <Color x:Key="GreyViolet">#46334D</Color>
+        <Color x:Key="GreyVioletDark">#2C2230</Color>
+        <Color x:Key="GreyVioletDarker">#201823</Color>
+
+        <Color x:Key="Carmine">#FF0542</Color>
+        <Color x:Key="GreyCarmineLighter">#DEAAB4</Color>
+        <Color x:Key="GreyCarmineLight">#644F53</Color>
+        <Color x:Key="GreyCarmine">#342B2D</Color>
+        <Color x:Key="GreyCarmineDark">#302A2B</Color>
+        <Color x:Key="GreyCarmineDarker">#241D1E</Color>
+
+        <Color x:Key="Gray0">#000000</Color>
+        <Color x:Key="Gray1">#111111</Color>
+        <Color x:Key="Gray2">#222222</Color>
+        <Color x:Key="Gray3">#333333</Color>
+        <Color x:Key="Gray4">#444444</Color>
+        <Color x:Key="Gray5">#555555</Color>
+        <Color x:Key="Gray6">#666666</Color>
+        <Color x:Key="Gray7">#777777</Color>
+        <Color x:Key="Gray8">#888888</Color>
+        <Color x:Key="Gray9">#999999</Color>
+        <Color x:Key="GrayA">#AAAAAA</Color>
+        <Color x:Key="GrayB">#BBBBBB</Color>
+        <Color x:Key="GrayC">#CCCCCC</Color>
+        <Color x:Key="GrayD">#DDDDDD</Color>
+        <Color x:Key="GrayE">#EEEEEE</Color>
+        <Color x:Key="GrayF">#FFFFFF</Color>
+
+        <!-- (0 = light, 4 = dark) -->
+        <Color x:Key="Pink0">#FF99C7</Color>
+        <Color x:Key="Pink1">#FF66AB</Color>
+        <Color x:Key="Pink2">#EB4791</Color>
+        <Color x:Key="Pink3">#CC3378</Color>
+        <Color x:Key="Pink4">#6B2E49</Color>
+
+        <Color x:Key="Purple0">#B299FF</Color>
+        <Color x:Key="Purple1">#8C66FF</Color>
+        <Color x:Key="Purple2">#7047EB</Color>
+        <Color x:Key="Purple3">#5933CC</Color>
+        <Color x:Key="Purple4">#3D2E6B</Color>
+
+        <Color x:Key="Blue0">#99DDFF</Color>
+        <Color x:Key="Blue1">#66CCFF</Color>
+        <Color x:Key="Blue2">#47B4EB</Color>
+        <Color x:Key="Blue3">#3399CC</Color>
+        <Color x:Key="Blue4">#2E576B</Color>
+
+        <Color x:Key="Green0">#99FFA2</Color>
+        <Color x:Key="Green1">#66FF73</Color>
+        <Color x:Key="Green2">#47EB55</Color>
+        <Color x:Key="Green3">#33CC40</Color>
+        <Color x:Key="Green4">#2E6B33</Color>
+
+        <Color x:Key="Lime0">#CCFF99</Color>
+        <Color x:Key="Lime1">#B2FF66</Color>
+        <Color x:Key="Lime2">#99EB47</Color>
+        <Color x:Key="Lime3">#7FCC33</Color>
+        <Color x:Key="Lime4">#4C6B2E</Color>
+
+        <Color x:Key="Orange0">#FFE699</Color>
+        <Color x:Key="Orange1">#FFD966</Color>
+        <Color x:Key="Orange2">#EBC247</Color>
+        <Color x:Key="Orange3">#CCA633</Color>
+        <Color x:Key="Orange4">#6B5C2E</Color>
+
+        <Color x:Key="DarkOrange0">#FFBB99</Color>
+        <Color x:Key="DarkOrange1">#FF9966</Color>
+        <Color x:Key="DarkOrange2">#EB7E47</Color>
+        <Color x:Key="DarkOrange3">#CC6633</Color>
+        <Color x:Key="DarkOrange4">#6B422E</Color>
+
+        <Color x:Key="Red0">#FF9B9B</Color>
+        <Color x:Key="Red1">#FF6666</Color>
+        <Color x:Key="Red2">#EB4747</Color>
+        <Color x:Key="Red3">#CC3333</Color>
+        <Color x:Key="Red4">#6B2E2E</Color>
+
+        <!-- Content background -->
+        <Color x:Key="B5">#222A28</Color>
+
+        <Color x:Key="RedLighter">#FFEDED</Color>
+        <Color x:Key="RedLight">#ED7787</Color>
+        <Color x:Key="Red">#ED1121</Color>
+        <Color x:Key="RedDark">#BA0011</Color>
+        <Color x:Key="RedDarker">#870000</Color>
+
+        <Color x:Key="ChatBlue">#17292E</Color>
+
+        <Color x:Key="ContextMenuGray">#223034</Color>
+
+        <Color x:Key="SpotlightColour">#47EB55</Color>
+        <Color x:Key="FeaturedArtistColour">#47B4EB</Color>
+
+        <Color x:Key="DangerousButtonColour">#CC3378</Color>
+
+        <Color x:Key="ConfirmButtonColour">#038103</Color>
+        <Color x:Key="ConfirmButtonColourHover">#127010</Color>
+        <SolidColorBrush x:Key="ConfirmButtonBrush" Color="{StaticResource ConfirmButtonColour}" />
+        <SolidColorBrush x:Key="ConfirmButtonHoverBrush" Color="{StaticResource ConfirmButtonColourHover}" />
+        <Color x:Key="AbortButtonColour">#B91C1C</Color>
+        <Color x:Key="AbortButtonColourHover">#991B1B</Color>
+    </Application.Resources>
 </Application>

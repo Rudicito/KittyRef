@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components"
+             mc:Ignorable="d"
+             d:DesignWidth="250" d:DesignHeight="40"
+             x:Class="KittyRef.Desktop.Views.Components.StartMatch"
+             x:DataType="components:MatchControlViewModel"
+
+             Classes.Idle="{Binding IsIdle}"
+             Classes.Starting="{Binding IsStarting}"
+             Classes.InProgress="{Binding IsInProgress}"
+             >
+    <UserControl.Styles>
+        <Style Selector=":is(UserControl).Idle Button#MatchButton">
+            <Setter Property="Content" Value="Start match" />
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="{DynamicResource ConfirmButtonColour}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{DynamicResource ConfirmButtonColourHover}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{DynamicResource ConfirmButtonColour}" />
+                <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="White" />
+            </Style.Resources>
+        </Style>
+
+        <Style Selector=":is(UserControl).Starting Button#MatchButton">
+            <Setter Property="Content" Value="Abort match start" />
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="{DynamicResource Orange3}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{DynamicResource Orange2}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{DynamicResource Orange3}" />
+                <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="White" />
+            </Style.Resources>
+        </Style>
+
+        <Style Selector=":is(UserControl).InProgress Button#MatchButton">
+            <Setter Property="Content" Value="Abort match" />
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="{DynamicResource Red3}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{DynamicResource Red2}" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{DynamicResource Red4}" />
+                <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="White" />
+            </Style.Resources>
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="3*, 1*">
+        <Button Name="MatchButton" Grid.Column="0"
+                CornerRadius="8,0,0,8"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                IsEnabled="{Binding ButtonEnabled}"
+                Command="{Binding Click}"
+        />
+        <TextBox Name="DurationBox" Grid.Column="1"
+                 Text="{Binding DurationText}"
+                 CornerRadius="0,8,8,0"
+                 HorizontalContentAlignment="Center"
+                 VerticalContentAlignment="Center"
+                 IsReadOnly="{Binding !TextBoxEnabled}"
+        />
+    </Grid>
+</UserControl>

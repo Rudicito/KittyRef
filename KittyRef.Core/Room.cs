@@ -13,6 +13,7 @@ using KittyRef.Core.Referee.Models.Requests;
 using KittyRef.Core.Referee.Models.Responses;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KittyRef.Core;
 
@@ -101,6 +102,8 @@ public class Room : IDisposable
     /// The current queue mode of the room.
     /// </summary>
     public QueueMode QueueMode { get; internal set; }
+
+    public MatchState MatchState { get; internal set; }
 
     public IReadOnlyList<PlaylistItem> Playlist => playlist;
 
@@ -255,11 +258,11 @@ public class Room : IDisposable
         chatChannel = new ChatChannel(-1);
     }
 
-    internal Room(IRefereeHubServer hub,  IApiRoom api, ILogger logger, RoomJoinedResponse response)
+    internal Room(IRefereeHubServer hub,  IApiRoom api, ILogger? logger, RoomJoinedResponse response)
     {
         this.hub = hub;
         this.api = api;
-        this.logger = logger;
+        this.logger = logger ?? NullLogger.Instance;
         EventLog = new RoomEventLog();
         cts = new CancellationTokenSource();
 
