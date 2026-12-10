@@ -10,6 +10,10 @@ namespace KittyRef.Desktop.ViewModels.Components
 {
     public partial class MatchControlViewModel : ViewModelBase, IDisposable
     {
+        private readonly IMatchController matchController;
+
+        private IDisposable? dispatcherTimerDisposable;
+
         [ObservableProperty]
         public partial int DurationText { get; set; } = 10;
 
@@ -28,10 +32,6 @@ namespace KittyRef.Desktop.ViewModels.Components
         public bool IsIdle => State == MatchState.Idle;
         public bool IsStarting => State == MatchState.Starting;
         public bool IsInProgress => State == MatchState.InProgress;
-
-        private readonly IMatchController matchController;
-
-        private IDisposable? dispatcherTimerDisposable;
 
         public MatchControlViewModel(IMatchController matchController)
         {

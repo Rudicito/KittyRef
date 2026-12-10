@@ -5,7 +5,7 @@
              xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components"
              mc:Ignorable="d"
              d:DesignWidth="250" d:DesignHeight="40"
-             x:Class="KittyRef.Desktop.Views.Components.StartMatch"
+             x:Class="KittyRef.Desktop.Views.Components.MatchControlView"
              x:DataType="components:MatchControlViewModel"
 
              Classes.Idle="{Binding IsIdle}"
