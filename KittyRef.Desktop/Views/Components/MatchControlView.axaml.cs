@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using KittyRef.Desktop.Interfaces;
+using KittyRef.Desktop.Room.Dummies;
 using KittyRef.Desktop.ViewModels.Components;
 
 namespace KittyRef.Desktop.Views.Components
@@ -9,7 +9,7 @@ namespace KittyRef.Desktop.Views.Components
         public MatchControlView()
         {
             if (Design.IsDesignMode)
-                Design.SetDataContext(this, new MatchControlViewModel(new FakeMatchController()));
+                Design.SetDataContext(this, new MatchControlViewModel(new DummyMatchController()));
             InitializeComponent();
         }
     }

@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components"
              mc:Ignorable="d"
-             d:DesignWidth="450" d:DesignHeight="40"
+             d:DesignWidth="250" d:DesignHeight="200"
              x:Class="KittyRef.Desktop.Views.Components.TimerControlView"
              x:DataType="components:TimerControlViewModel"
 
@@ -38,30 +38,32 @@
             </Style.Resources>
         </Style>
     </UserControl.Styles>
-
-    <Grid ColumnDefinitions="3*, 3*, 1*">
-        <Button Name="TimerButton" Grid.Column="0"
-                CornerRadius="8,0,0,8"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center"
-                IsEnabled="{Binding ButtonEnabled}"
-                Command="{Binding Click}"
-        />
-        <TextBox Name="ReasonBox" Grid.Column="1"
+    <StackPanel Spacing="10">
+        <TextBox Name="ReasonBox"
+                 PlaceholderText="Timer reason (optional)"
+                 PlaceholderForeground="Gray"
                  Text="{Binding ReasonText}"
-                 CornerRadius="0"
                  HorizontalContentAlignment="Center"
                  VerticalContentAlignment="Center"
                  IsReadOnly="{Binding !TextBoxEnabled}"
         />
-        <TextBox Name="DurationBox" Grid.Column="2"
-                 Text="{Binding DurationText}"
-                 CornerRadius="0,8,8,0"
-                 HorizontalContentAlignment="Center"
-                 VerticalContentAlignment="Center"
-                 IsReadOnly="{Binding !TextBoxEnabled}"
-        />
-    </Grid>
+        <Grid ColumnDefinitions="3* 1*" Height="{DynamicResource ActionRowHeight}">
+            <Button Name="TimerButton" Grid.Column="0"
+                    CornerRadius="8,0,0,8"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    IsEnabled="{Binding ButtonEnabled}"
+                    Command="{Binding Click}"
+            />
+            <TextBox Name="DurationBox" Grid.Column="1"
+                     Text="{Binding DurationText}"
+                     CornerRadius="0,8,8,0"
+                     HorizontalContentAlignment="Center"
+                     VerticalContentAlignment="Center"
+                     IsReadOnly="{Binding !TextBoxEnabled}"
+            />
+        </Grid>
+    </StackPanel>
 </UserControl>

@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using KittyRef.Core.RoomInterfaces;
+using KittyRef.Desktop.Room.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels.Components
 {

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KittyRef.Core.Models;
 using KittyRef.Core.Models.Chat;
+using KittyRef.Core.Models.Mods;
 using KittyRef.Core.Referee;
 using KittyRef.Core.Referee.Models;
 using KittyRef.Core.Referee.Models.Mapping;
@@ -400,32 +401,98 @@ public class Room : IDisposable
     }
 
     /// <inheritdoc cref="IRefereeHubServer.ChangeRoomSettings"/>
-    public Task<bool> ChangeRoomSettings(ChangeRoomSettingsRequest request)
+    public Task<bool> ChangeRoomSettings(string? name = null,
+        string? password = null,
+        MatchType? matchType = null,
+        QueueMode? queueMode = null,
+        int? maxParticipants = null
+        )
     {
+        Debug.Assert(maxParticipants == null || maxParticipants == 0 || maxParticipants >= 2 && maxParticipants <= 16);
+
+        var request = new ChangeRoomSettingsRequest
+        {
+            Name = name,
+            Password = password,
+            MatchType = matchType,
+            QueueMode = queueMode,
+            MaxParticipants = (byte?)maxParticipants
+        };
+
         return safeCall(() => hub.ChangeRoomSettings(RoomId, request));
     }
 
     /// <inheritdoc cref="IRefereeHubServer.EditCurrentPlaylistItem"/>
-    public Task<bool> EditCurrentPlaylistItem(EditCurrentPlaylistItemRequest request)
+    public Task<bool> EditCurrentPlaylistItem(long playlistItemId,
+        Ruleset? ruleset,
+        int? beatmapId = null,
+        IEnumerable<Mod>? requiredMods = null,
+        IEnumerable<Mod>? allowedMods = null,
+        bool? freestyle = null
+    )
     {
+        var request = new EditCurrentPlaylistItemRequest
+        {
+            RulesetId = ruleset == null ? null : RulesetMapping.FromRuleset(ruleset.Value),
+            BeatmapId = beatmapId,
+            RequiredMods = requiredMods?.Select(ModMapping.ToDto).ToList(),
+            AllowedMods = allowedMods?.Select(ModMapping.ToDto).ToList(),
+            Freestyle = freestyle
+        };
+
         return safeCall(() => hub.EditCurrentPlaylistItem(RoomId, request));
     }
 
     /// <inheritdoc cref="IRefereeHubServer.AddPlaylistItem"/>
-    public Task<bool> AddPlaylistItem(AddPlaylistItemRequest request)
+    public Task<bool> AddPlaylistItem(Ruleset ruleset,
+        int beatmapId,
+        IEnumerable<Mod>? requiredMods = null,
+        IEnumerable<Mod>? allowedMods = null,
+        bool freestyle = false
+    )
     {
+        var request = new AddPlaylistItemRequest
+        {
+            RulesetId = RulesetMapping.FromRuleset(ruleset),
+            BeatmapId = beatmapId,
+            RequiredMods = requiredMods?.Select(ModMapping.ToDto).ToList() ?? [],
+            AllowedMods = allowedMods?.Select(ModMapping.ToDto).ToList() ?? [],
+            Freestyle = freestyle
+        };
+
         return safeCall(() => hub.AddPlaylistItem(RoomId, request));
     }
 
     /// <inheritdoc cref="IRefereeHubServer.EditPlaylistItem"/>
-    public Task<bool> EditPlaylistItem(EditPlaylistItemRequest request)
+    public Task<bool> EditPlaylistItem(long playlistItemId,
+        Ruleset? ruleset,
+        int? beatmapId = null,
+        IEnumerable<Mod>? requiredMods = null,
+        IEnumerable<Mod>? allowedMods = null,
+        bool? freestyle = null
+        )
     {
+        var request = new EditPlaylistItemRequest
+        {
+            PlaylistItemId = playlistItemId,
+            RulesetId = ruleset == null ? null : RulesetMapping.FromRuleset(ruleset.Value),
+            BeatmapId = beatmapId,
+            RequiredMods = requiredMods?.Select(ModMapping.ToDto).ToList(),
+            AllowedMods = allowedMods?.Select(ModMapping.ToDto).ToList(),
+            Freestyle = freestyle
+        };
+
         return safeCall(() => hub.EditPlaylistItem(RoomId, request));
     }
 
     /// <inheritdoc cref="IRefereeHubServer.RemovePlaylistItem"/>
-    public Task<bool> RemovePlaylistItem(RemovePlaylistItemRequest request)
+    public Task<bool> RemovePlaylistItem(long playlistItemId)
     {
+        var request = new RemovePlaylistItemRequest
+        {
+            PlaylistItemId = playlistItemId
+        };
+
         return safeCall(() => hub.RemovePlaylistItem(RoomId, request));
     }
 

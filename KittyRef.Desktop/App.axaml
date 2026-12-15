@@ -15,6 +15,8 @@
     </Application.Styles>
 
     <Application.Resources>
+        <x:Double x:Key="ActionRowHeight">36</x:Double>
+
         <Color x:Key="TeamColourRed">#AA1414</Color>
         <Color x:Key="TeamColourBlue">#1462AA</Color>
 

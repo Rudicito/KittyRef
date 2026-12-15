@@ -2,9 +2,9 @@ using System;
 using System.ComponentModel;
 using System.Reflection;
 
-namespace KittyRef.Desktop.Extensions
+namespace KittyRef.Desktop.Helpers
 {
-    public static class ExtensionMethods
+    public static class MethodHelper
     {
         /// <summary>
         /// Returns the description of a given object, via (in order):
@@ -27,9 +27,10 @@ namespace KittyRef.Desktop.Extensions
 
             Type type = value as Type ?? value.GetType();
             return type.GetField(value.ToString() ?? string.Empty)
-                ?.GetCustomAttribute<DescriptionAttribute>()?.Description
+                       ?.GetCustomAttribute<DescriptionAttribute>()?.Description
                    ?? value.ToString()
                    ?? string.Empty;
         }
     }
+
 }

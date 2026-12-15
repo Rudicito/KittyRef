@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components"
+             xmlns:conv="clr-namespace:KittyRef.Desktop.Converters"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="KittyRef.Desktop.Views.Components.PlaylistControlView"
+             x:DataType="components:PlaylistControlViewModel">
+    <ItemsControl ItemsSource="{Binding Playlist}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate >
+                <StackPanel>
+                    <TextBlock Text="{Binding DisplayTitle}" />
+                    <TextBlock Text="{Binding RequiredMods, Converter={x:Static conv:ModConverters.MODS_TEXT}}" />
+                    <Button Content="Remove"
+                        Command="{Binding $parent[ItemsControl].((components:PlaylistControlViewModel)DataContext)?.deletePlaylistItemSettingsCommand}"
+                            />
+                    <Button Content="Edit"
+                        Command="{Binding $parent[ItemsControl].((components:PlaylistControlViewModel)DataContext)?.openPlaylistItemSettingsCommand}"
+                        />
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

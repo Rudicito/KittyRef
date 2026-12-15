@@ -1,11 +1,11 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using KittyRef.Core.Models;
-using KittyRef.Core.RoomInterfaces;
+using KittyRef.Desktop.Room.Interfaces;
 
-namespace KittyRef.Desktop.Interfaces
+namespace KittyRef.Desktop.Room.Dummies
 {
-    public partial class FakeTimerController : ObservableObject, ITimerController
+    public partial class DummyTimerController : ObservableObject, ITimerController
     {
         [ObservableProperty] public partial Countdown? TimerCountdown { get; set; }
 

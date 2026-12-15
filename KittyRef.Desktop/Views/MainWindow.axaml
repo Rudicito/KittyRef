@@ -16,6 +16,6 @@
         <viewModels:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TransitioningContentControl Content="{Binding CurrentPage}"></TransitioningContentControl>
+    <TransitioningContentControl Content="{Binding Page}"></TransitioningContentControl>
 
 </Window>

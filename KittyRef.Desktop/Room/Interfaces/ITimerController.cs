@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Threading.Tasks;
 using KittyRef.Core.Models;
 
-namespace KittyRef.Core.RoomInterfaces
+namespace KittyRef.Desktop.Room.Interfaces
 {
     public interface ITimerController : INotifyPropertyChanged
     {

@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using KittyRef.Desktop.Interfaces;
+using KittyRef.Desktop.Room.Dummies;
 using KittyRef.Desktop.ViewModels.Components;
 
 namespace KittyRef.Desktop.Views.Components
@@ -9,7 +9,7 @@ namespace KittyRef.Desktop.Views.Components
         public TimerControlView()
         {
             if (Design.IsDesignMode)
-               Design.SetDataContext(this, new TimerControlViewModel(new FakeTimerController()));
+               Design.SetDataContext(this, new TimerControlViewModel(new DummyTimerController()));
             InitializeComponent();
         }
     }

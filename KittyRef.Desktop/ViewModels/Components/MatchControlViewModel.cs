@@ -3,8 +3,9 @@ using System.ComponentModel;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using KittyRef.Core.Models;
-using KittyRef.Core.RoomInterfaces;
+using KittyRef.Desktop.Room.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels.Components
 {
@@ -16,9 +17,6 @@ namespace KittyRef.Desktop.ViewModels.Components
 
         [ObservableProperty]
         public partial int DurationText { get; set; } = 10;
-
-        [ObservableProperty]
-        public partial bool ButtonEnabled { get; set; } = true;
 
         [ObservableProperty]
         public partial bool TextBoxEnabled { get; set; } = true;
@@ -81,10 +79,9 @@ namespace KittyRef.Desktop.ViewModels.Components
             }
         }
 
-        public async Task Click()
+        [RelayCommand]
+        private async Task click()
         {
-            if (!ButtonEnabled) return;
-
             switch (State)
             {
                 case MatchState.Idle:
@@ -124,42 +121,18 @@ namespace KittyRef.Desktop.ViewModels.Components
 
         private async Task startMatch()
         {
-            try
-            {
-                ButtonEnabled = false;
-                durationSaved = DurationText;
-                await matchController.StartMatch(DurationText);
-            }
-            finally
-            {
-                ButtonEnabled = true;
-            }
+            durationSaved = DurationText;
+            await matchController.StartMatch(DurationText);
         }
 
         private async Task abortStartMatch()
         {
-            try
-            {
-                ButtonEnabled = false;
-                await matchController.StopMatchCountdown();
-            }
-            finally
-            {
-                ButtonEnabled = true;
-            }
+            await matchController.StopMatchCountdown();
         }
 
         private async Task abortMatch()
         {
-            try
-            {
-                ButtonEnabled = false;
-                await matchController.AbortMatch();
-            }
-            finally
-            {
-                ButtonEnabled = true;
-            }
+            await matchController.AbortMatch();
         }
 
         public void Dispose()
