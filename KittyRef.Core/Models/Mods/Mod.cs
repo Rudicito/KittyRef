@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KittyRef.Core.Models.Mods
 {
@@ -53,6 +54,10 @@ namespace KittyRef.Core.Models.Mods
         public abstract bool Ranked { get; }
 
         public Mod Clone() => (Mod)Activator.CreateInstance(GetType())!;
+
+        public bool AreIncompatible(Mod mod) => IncompatibleMods.Any(t => t.IsInstanceOfType(mod));
+
+        public bool AreCompatible(Mod mod) => !AreIncompatible(mod);
 
         // public override bool Equals(object? obj)
         // {

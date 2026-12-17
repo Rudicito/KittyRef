@@ -13,4 +13,3 @@ namespace KittyRef.Desktop.Views.Components
         }
     }
 }
-
