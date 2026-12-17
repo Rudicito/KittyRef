@@ -28,10 +28,4 @@
     <ItemGroup>
       <ProjectReference Include="..\KittyRef.Core\KittyRef.Core.csproj" />
     </ItemGroup>
-
-    <ItemGroup>
-      <Compile Update="Views\Components\MatchControlView.axaml.cs">
-        <DependentUpon>MatchControlView.axaml</DependentUpon>
-      </Compile>
-    </ItemGroup>
 </Project>
