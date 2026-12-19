@@ -14,6 +14,9 @@ namespace KittyRef.Desktop.ViewModels.Components.Mods
         {
         }
 
+        public void Update(Ruleset ruleset, bool freestyle)
+            => SetAvailableMods(getAvailableMods(ruleset, freestyle));
+
         private static IEnumerable<Mod> getAvailableMods(Ruleset ruleset, bool freestyle)
         {
             var modsRuleset = ModRegistry.GetForRuleset(ruleset);

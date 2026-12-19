@@ -9,15 +9,17 @@
              x:DataType="components:PlaylistControlViewModel">
     <ItemsControl ItemsSource="{Binding Playlist}">
         <ItemsControl.ItemTemplate>
-            <DataTemplate >
+            <DataTemplate>
                 <StackPanel>
                     <TextBlock Text="{Binding DisplayTitle}" />
                     <TextBlock Text="{Binding RequiredMods, Converter={x:Static conv:ModConverters.MODS_TEXT}}" />
                     <Button Content="Remove"
-                        Command="{Binding $parent[ItemsControl].((components:PlaylistControlViewModel)DataContext)?.deletePlaylistItemSettingsCommand}"
-                            />
+                        Command="{Binding $parent[UserControl].((components:PlaylistControlViewModel)DataContext)?.deletePlaylistItemSettingsCommand}"
+                        CommandParameter="{Binding}"
+                        />
                     <Button Content="Edit"
-                        Command="{Binding $parent[ItemsControl].((components:PlaylistControlViewModel)DataContext)?.openPlaylistItemSettingsCommand}"
+                        Command="{Binding $parent[UserControl].((components:PlaylistControlViewModel)DataContext)?.openPlaylistItemSettingsCommand}"
+                        CommandParameter="{Binding}"
                         />
                 </StackPanel>
             </DataTemplate>

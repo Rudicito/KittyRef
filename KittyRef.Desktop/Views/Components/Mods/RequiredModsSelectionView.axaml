@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components.Mods"
+             xmlns:modsCore="clr-namespace:KittyRef.Core.Models.Mods;assembly=KittyRef.Core"
+             xmlns:modsDesktop="clr-namespace:KittyRef.Desktop.Views.Components.Mods"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="KittyRef.Desktop.Views.Components.Mods.RequiredModsSelectionView"
+             x:DataType="components:RequiredModsSelection">
+
+    <UserControl.DataTemplates>
+        <modsDesktop:NumberSettingTemplateSelector>
+            <DataTemplate x:Key="slider" DataType="modsCore:NumberSetting">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Label}"/>
+
+                    <Grid ColumnDefinitions="48,*">
+                        <TextBlock Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding ValueOrFallback, StringFormat={}{0:0.###}}"/>
+                        <Slider Grid.Column="1"
+                                Minimum="{Binding Min}"
+                                Maximum="{Binding Max}"
+                                TickFrequency="{Binding Precision}"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding ValueOrFallback}"
+                        />
+                    </Grid>
+                </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate x:Key="nullableSlider" DataType="modsCore:NumberSetting">
+                <StackPanel Spacing="4">
+                    <CheckBox Content="{Binding Label}"
+                              IsChecked="{Binding HasValue}"/>
+
+                    <Grid ColumnDefinitions="48,*" IsEnabled="{Binding HasValue}">
+                        <TextBlock Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding ValueOrFallback, StringFormat={}{0:0.###}}"/>
+                        <Slider Grid.Column="1"
+                            Minimum="{Binding Min}"
+                            Maximum="{Binding Max}"
+                            TickFrequency="{Binding Precision}"
+                            IsVisible="{Binding HasValue}"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding Value}"
+                        />
+                    </Grid>
+                </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate x:Key="text" DataType="modsCore:NumberSetting">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Label}"/>
+                    <TextBox Text="{Binding Value}"/>
+                </StackPanel>
+            </DataTemplate>
+        </modsDesktop:NumberSettingTemplateSelector>
+
+        <DataTemplate DataType="modsCore:BoolSetting">
+            <StackPanel>
+                <CheckBox Content="{Binding Label}"
+                    IsChecked="{Binding Value}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="modsCore:ChoiceSetting">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}"/>
+                <ComboBox
+                    SelectionMode="Single"
+                    SelectedItem="{Binding Value}"
+                    ItemsSource="{Binding Choices}"
+                />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel>
+        <TextBlock Text="Required mods"/>
+
+        <StackPanel>
+            <TextBox
+                Text="{Binding ModsText}"
+            />
+            <TextBlock
+                Text="{Binding ErrorText}"
+                Foreground="Red"
+                IsVisible="{Binding HasErrors}"
+            />
+        </StackPanel>
+
+        <!-- Mods settings -->
+        <ItemsControl ItemsSource="{Binding SelectedMods}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="modsCore:Mod">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                        <ItemsControl ItemsSource="{Binding Settings}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

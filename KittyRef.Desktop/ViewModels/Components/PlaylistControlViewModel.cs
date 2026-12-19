@@ -21,13 +21,13 @@ namespace KittyRef.Desktop.ViewModels.Components
         public ObservableCollection<PlaylistItem> Playlist => playlistController.Playlist;
 
         [RelayCommand]
-        private async Task openPlaylistItemSettings()
+        private async Task openPlaylistItemSettings(PlaylistItem item)
         {
             await modalHost.ShowModal();
         }
 
         [RelayCommand]
-        private async Task deletePlaylistItemSettings()
+        private async Task deletePlaylistItemSettings(PlaylistItem item)
         {
         }
     }
