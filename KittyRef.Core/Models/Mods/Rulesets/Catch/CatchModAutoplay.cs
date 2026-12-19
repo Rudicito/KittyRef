@@ -15,6 +15,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Catch
 
         public override IReadOnlyList<Type> IncompatibleMods =>
         [
+            typeof(CatchModRottenFruits),
             typeof(CatchModCinema),
             typeof(CatchModRelax),
             typeof(CatchModMovingFast),

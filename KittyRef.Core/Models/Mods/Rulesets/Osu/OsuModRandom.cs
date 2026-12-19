@@ -23,7 +23,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
         private readonly IReadOnlyList<ModSetting> settings =
         [
             new NumberSetting("angle_sharpness", "Angle sharpness", "How sharp angles should be", 7, 1, 10, 0.1, false, false),
-            new NumberSetting("seed", "Seed", "Use a custom seed instead of a random one", null, null, null, null, true, true),
+            new NumberSetting("seed", "Seed", "Use a custom seed instead of a random one", null, -2147483648, 2147483647, null, true, true),
         ];
 
         public override bool UserPlayable => true;

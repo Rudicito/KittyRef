@@ -38,18 +38,4 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
         public override bool AlwaysValidForSubmission => false;
         public override bool Ranked => false;
     }
-
-    public enum AnimationStyle
-    {
-        Linear,
-        Gravity,
-        InOut1,
-        InOut2,
-        Accelerate1,
-        Accelerate2,
-        Accelerate3,
-        Decelerate1,
-        Decelerate2,
-        Decelerate3,
-    }
 }

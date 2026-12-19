@@ -32,11 +32,4 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
         public override bool AlwaysValidForSubmission => false;
         public override bool Ranked => false;
     }
-
-    public enum MirrorType
-    {
-        Horizontal,
-        Vertical,
-        Both,
-    }
 }
