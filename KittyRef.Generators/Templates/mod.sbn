@@ -36,15 +36,4 @@ namespace KittyRef.Core.Models.Mods.Rulesets.{{ m.ruleset }}
         public override bool AlwaysValidForSubmission => {{ m.always_valid_for_submission }};
         public override bool Ranked => {{ m.ranked }};
     }
-    {{~ for s in m.settings ~}}
-    {{~ if s.enum_setting ~}}
-
-    public enum {{ s.enum_setting.name }}
-    {
-    {{~ for ev in s.enum_setting.values ~}}
-        {{ ev }},
-    {{~ end ~}}
-    }
-    {{~ end ~}}
-    {{~ end ~}}
 }

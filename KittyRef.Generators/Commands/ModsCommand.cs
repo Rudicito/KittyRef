@@ -121,13 +121,13 @@ namespace KittyRef.Generators.Commands
                     string description = settingsSource.Description.ToString();
 
                     string type;
-                    dynamic? enumSetting = null;
 
                     switch (bindable)
                     {
                         case DifficultyBindable bd:
-                            type = getModSettingString<float>(name, label, description, 5, bd.ExtendedMinValue ?? bd.MinValue,
-                                bd.ExtendedMaxValue ?? bd.MaxValue, getPrecisionDifficultyBindable(bd), false, false);
+                            type = getModSettingString<float>(name, label, description, bd.MinValue + (bd.MaxValue - bd.MinValue) / 2,
+                                bd.ExtendedMinValue ?? bd.MinValue, bd.ExtendedMaxValue ?? bd.MaxValue,
+                                getPrecisionDifficultyBindable(bd), false, false);
                             break;
 
                         case BindableNumber<double> bd:
@@ -151,51 +151,55 @@ namespace KittyRef.Generators.Commands
                             break;
 
                         case IBindable<double> bd:
-                            type = getModSettingString<double>(name, label, description, bd.Default, null,
-                                null, null, false, false);
+                            type = getModSettingString<double>(name, label, description, bd.Default, double.MinValue,
+                                double.MaxValue, null, false, false);
                             break;
 
                         case IBindable<double?> bd:
-                            type = getModSettingString(name, label, description, bd.Default, null,
-                                null, null, false, true);
+                            type = getModSettingString(name, label, description, bd.Default, double.MinValue,
+                                double.MaxValue, null, false, true);
                             break;
 
                         case IBindable<float> bd:
-                            type = getModSettingString<float>(name, label, description, bd.Default, null,
-                                null, null, false, false);
+                            type = getModSettingString<float>(name, label, description, bd.Default, float.MinValue,
+                                float.MaxValue, null, false, false);
                             break;
 
                         case IBindable<float?> bd:
-                            type = getModSettingString(name, label, description, bd.Default, null,
-                                null, null, false, true);
+                            type = getModSettingString(name, label, description, bd.Default, float.MinValue,
+                                float.MaxValue, null, false, true);
                             break;
 
                         case IBindable<int> bd:
-                            type = getModSettingString<int>(name, label, description, bd.Default, null,
-                                null, null, true, false);
+                            type = getModSettingString<int>(name, label, description, bd.Default, int.MinValue,
+                                int.MaxValue, null, true, false);
                             break;
 
                         case IBindable<int?> bd:
-                            type = getModSettingString(name, label, description, bd.Default, null,
-                                null, null, true, true);
+                            type = getModSettingString(name, label, description, bd.Default, int.MinValue,
+                                int.MaxValue, null, true, true);
                             break;
 
                         case IBindable<long> bd:
-                            type = getModSettingString<long>(name, label, description, bd.Default, null,
-                                null, null, true, false);
+                            type = getModSettingString<long>(name, label, description, bd.Default, long.MinValue,
+                                long.MaxValue, null, true, false);
                             break;
 
                         case IBindable<long?> bd:
-                            type = getModSettingString(name, label, description, bd.Default, null,
-                                null, null, true, true);
+                            type = getModSettingString(name, label, description, bd.Default, long.MinValue,
+                                long.MaxValue, null, true, true);
                             break;
 
                         case IBindable<bool> bd:
                             type = $"BoolSetting(\"{name}\", \"{label}\", \"{description}\", {bd.Default.ToString().ToLowerInvariant()})";
                             break;
 
+                        case IBindable<bool?>:
+                            throw new NotSupportedException("bool? bindable type is not supported");
+
                         case IBindable<string> bd:
-                            type = $"StringSetting(\"{name}\", \"{label}\", \"{description}\", \"{bd.Default}\")";
+                            string defaultValue = bd.Default ?? throw new NotSupportedException("string? bindable type is not supported");
+                            type = $"StringSetting(\"{name}\", \"{label}\", \"{description}\", \"{defaultValue}\")";
                             break;
 
                         default:
@@ -206,30 +210,19 @@ namespace KittyRef.Generators.Commands
                             var bdType = bdP.GenericTypeArguments.FirstOrDefault();
 
                             if (!(bdType?.IsEnum ?? false))
-                                throw new Exception($"Bindable type not implemented {bdType}");
+                                throw new NotSupportedException($"{bdType} bindable type is not supported");
 
-                            string enumName = bdType.Name;
                             var enumValueList = bdType.GetEnumNames().ToList();
                             string enumDefault = bdP.GetProperty("Default")!.GetValue(bindable)!.ToString()!;
                             string enumValueStringList = string.Join(", ", enumValueList.Select(s => $"\"{s}\""));
 
                             type = $"ChoiceSetting(\"{name}\", \"{label}\", \"{description}\", \"{enumDefault}\", [{enumValueStringList}])";
-
-                            enumSetting = new
-                            {
-                                Name = enumName,
-                                Values = enumValueList
-                            };
                             break;
                     }
 
                     yield return new
                     {
-                        Name = propertyInfo.Name.ToSnakeCase(),
                         TypeMethod = type,
-                        EnumSetting = enumSetting,
-                        Label = settingsSource.Label.ToString(),
-                        Description = settingsSource.Description.ToString(),
                     };
                 }
             }
@@ -251,9 +244,18 @@ namespace KittyRef.Generators.Commands
         }
 
         private static string fmt<T>(T? value) where T : struct
-            => value != null
-                ? Convert.ToString(value.Value, CultureInfo.InvariantCulture)!
-                : "null";
+        {
+            if (value == null) return "null";
+
+            object v = value.Value switch
+            {
+                double d => Math.Round(d, 6),
+                float f => MathF.Round(f, 6),
+                _ => value.Value
+            };
+
+            return Convert.ToString(v, CultureInfo.InvariantCulture)!;
+        }
 
         private static readonly FieldInfo current_number_field =
             typeof(DifficultyBindable).GetField("CurrentNumber",
