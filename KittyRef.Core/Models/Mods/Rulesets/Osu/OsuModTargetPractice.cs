@@ -29,7 +29,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
 
         private readonly IReadOnlyList<ModSetting> settings =
         [
-            new NumberSetting("seed", "Seed", "Use a custom seed instead of a random one", null, null, null, null, true, true),
+            new NumberSetting("seed", "Seed", "Use a custom seed instead of a random one", null, -2147483648, 2147483647, null, true, true),
             new BoolSetting("metronome", "Metronome ticks", "Whether a metronome beat should play in the background", true),
         ];
 

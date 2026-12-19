@@ -15,6 +15,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
 
         public override IReadOnlyList<Type> IncompatibleMods =>
         [
+            typeof(OsuModAutoplay),
             typeof(OsuModTransform),
             typeof(OsuModMagnetised),
             typeof(OsuModRepel),
@@ -25,7 +26,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
 
         private readonly IReadOnlyList<ModSetting> settings =
         [
-            new NumberSetting("strength", "Strength", "Multiplier applied to the wiggling strength.", 1, 0.10000000149011612, 2, 0.10000000149011612, false, false),
+            new NumberSetting("strength", "Strength", "Multiplier applied to the wiggling strength.", 1, 0.1, 2, 0.1, false, false),
         ];
 
         public override bool UserPlayable => true;

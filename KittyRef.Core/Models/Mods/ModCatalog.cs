@@ -31,6 +31,7 @@ namespace KittyRef.Core.Models.Mods
             new CatchModNoScope(),
             new CatchModPerfect(),
             new CatchModRelax(),
+            new CatchModRottenFruits(),
             new CatchModScoreV2(),
             new CatchModSuddenDeath(),
             new CatchModSynesthesia(),

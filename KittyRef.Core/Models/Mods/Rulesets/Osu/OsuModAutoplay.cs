@@ -21,9 +21,11 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
             typeof(OsuModRelax),
             typeof(OsuModAutopilot),
             typeof(OsuModSpunOut),
+            typeof(OsuModWiggle),
             typeof(OsuModMagnetised),
             typeof(OsuModRepel),
             typeof(OsuModAdaptiveSpeed),
+            typeof(OsuModDepth),
             typeof(OsuModTouchDevice),
         ];
 

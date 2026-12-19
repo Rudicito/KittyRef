@@ -27,6 +27,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
 
         private readonly IReadOnlyList<ModSetting> settings =
         [
+            new BoolSetting("perfect_timing", "Perfect timing", "Make things harder by only triggering hits precisely at objects' start times.", false),
         ];
 
         public override bool UserPlayable => true;

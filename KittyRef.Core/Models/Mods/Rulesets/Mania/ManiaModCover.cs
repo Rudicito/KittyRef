@@ -35,10 +35,4 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Mania
         public override bool AlwaysValidForSubmission => false;
         public override bool Ranked => true;
     }
-
-    public enum CoverExpandDirection
-    {
-        AlongScroll,
-        AgainstScroll,
-    }
 }

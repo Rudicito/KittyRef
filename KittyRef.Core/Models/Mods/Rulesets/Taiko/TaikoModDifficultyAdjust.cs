@@ -23,7 +23,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Taiko
 
         private readonly IReadOnlyList<ModSetting> settings =
         [
-            new NumberSetting("scroll_speed", "Scroll Speed", "Adjust a beatmap's set scroll speed", 5, 0.25, 4, 0.05, false, false),
+            new NumberSetting("scroll_speed", "Scroll Speed", "Adjust a beatmap's set scroll speed", 2.125, 0.25, 4, 0.05, false, false),
             new NumberSetting("drain_rate", "HP Drain", "Override a beatmap's set HP.", 5, 0, 11, 0.1, false, false),
             new NumberSetting("overall_difficulty", "Accuracy", "Override a beatmap's set OD.", 5, 0, 11, 0.1, false, false),
             new BoolSetting("extended_limits", "Extended Limits", "Adjust difficulty beyond sane limits.", false),

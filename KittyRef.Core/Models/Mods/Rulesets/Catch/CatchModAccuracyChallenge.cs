@@ -37,10 +37,4 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Catch
         public override bool AlwaysValidForSubmission => false;
         public override bool Ranked => true;
     }
-
-    public enum AccuracyMode
-    {
-        MaximumAchievable,
-        Standard,
-    }
 }

@@ -18,6 +18,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Osu
             typeof(OsuModHidden),
             typeof(OsuModTraceable),
             typeof(OsuModTargetPractice),
+            typeof(OsuModAutoplay),
             typeof(OsuModTransform),
             typeof(OsuModWiggle),
             typeof(OsuModSpinIn),

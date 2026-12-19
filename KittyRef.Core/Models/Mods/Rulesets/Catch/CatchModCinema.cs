@@ -19,6 +19,7 @@ namespace KittyRef.Core.Models.Mods.Rulesets.Catch
             typeof(CatchModSuddenDeath),
             typeof(CatchModPerfect),
             typeof(CatchModAccuracyChallenge),
+            typeof(CatchModRottenFruits),
             typeof(CatchModAutoplay),
             typeof(CatchModCinema),
             typeof(CatchModRelax),
