@@ -197,11 +197,6 @@ namespace KittyRef.Generators.Commands
                         case IBindable<bool?>:
                             throw new NotSupportedException("bool? bindable type is not supported");
 
-                        case IBindable<string> bd:
-                            string defaultValue = bd.Default ?? throw new NotSupportedException("string? bindable type is not supported");
-                            type = $"StringSetting(\"{name}\", \"{label}\", \"{description}\", \"{defaultValue}\")";
-                            break;
-
                         default:
                             var bdP = bindable.GetType().GetInterface("IBindable`1");
                             if (bdP == null)

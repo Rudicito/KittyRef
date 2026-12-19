@@ -33,6 +33,8 @@ public class RoomManager : IDisposable
     private readonly ChatHub chatHub;
     private readonly CachedApi cache;
 
+    private readonly IApiRoom apiRoom;
+
     public RoomManager(RefereeHub refereeHub, ChatHub chatHub, OsuApiClient api, Action<Action> post, ILogger<RoomManager> logger)
     {
         this.refereeHub = refereeHub;
@@ -43,6 +45,8 @@ public class RoomManager : IDisposable
         rooms = new Dictionary<long, Room>();
         listRoom = new Dictionary<long, RoomInfo>();
 
+        apiRoom = new ApiRoom(api);
+
         addEventRouter();
     }
 
@@ -52,7 +56,7 @@ public class RoomManager : IDisposable
 
         post(() =>
         {
-            var room = new Room(refereeHub.Hub, response);
+            var room = new Room(refereeHub.Hub, apiRoom, null, response); //todo: add logger
             rooms.Add(response.RoomId, room);
 
             var users = room.Players
@@ -161,7 +165,7 @@ public class RoomManager : IDisposable
             var player = room.GetPlayer(e.UserId);
             if (player == null) return;
 
-            room.players.Remove(player);
+            room.removePlayer(player);
 
             var roomEvent = new RoomEvent("{0} left the room", new UserRef((int)e.UserId));
             room.EventLog.add(roomEvent);

@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace KittyRef.Core.Models.Mods;
 
-public abstract class ModSetting
+public abstract class ModSetting : INotifyPropertyChanged
 {
     private protected ModSetting(string name, string label, string description)
     {
@@ -23,6 +26,14 @@ public abstract class ModSetting
     internal abstract void copyValueFrom(ModSetting other);
 
     internal abstract bool trySetFromJson(JsonElement raw);
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    protected virtual void OnValueChanged() { }
 }
 
 public abstract class ModSetting<T> : ModSetting
@@ -41,7 +52,13 @@ public abstract class ModSetting<T> : ModSetting
     public T Value
     {
         get => value;
-        set => this.value = Normalize(value);
+        set
+        {
+            this.value = Normalize(value);
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsDefault));
+            OnValueChanged();
+        }
     }
 
     protected virtual T Normalize(T rawValue) => rawValue;
@@ -77,23 +94,37 @@ public sealed class NumberSetting : ModSetting<double?>
         double? @default,
         double? min = null,
         double? max = null,
-        double? step = null,
+        double? precision = null,
         bool isInteger = false,
         bool isNullable = false)
         : base(name, label, description, @default)
     {
         Min = min;
         Max = max;
-        Step = step;
+        Precision = precision;
         IsInteger = isInteger;
         IsNullable = isNullable;
     }
 
     public double? Min { get; }
     public double? Max { get; }
-    public double? Step { get; }
+    public double? Precision { get; }
     public bool IsInteger { get; }
     public bool IsNullable { get; }
+
+    public bool HasValue
+    {
+        get => Value != null;
+        set => Value = value ? fallbackValue : null;
+    }
+
+    public double ValueOrFallback
+    {
+        get => Value ?? fallbackValue;
+        set => Value = value;
+    }
+
+    private double fallbackValue => Default ?? ((Min ?? 0) + (Max ?? 0)) / 2;
 
     protected override double? Normalize(double? value)
     {
@@ -102,9 +133,16 @@ public sealed class NumberSetting : ModSetting<double?>
 
         double v = value.Value;
 
-        if (IsInteger) v = Math.Round(v);
         if (Min != null) v = Math.Max(v, Min.Value);
         if (Max != null) v = Math.Min(v, Max.Value);
+
+        decimal step = Precision != null ? (decimal)Precision.Value : 0;
+
+        if (step > 0)
+            v = (double)(Math.Round((decimal)v / step) * step);
+        else if (IsInteger)
+            v = Math.Round(v);
+
         return v;
     }
 
@@ -124,20 +162,24 @@ public sealed class NumberSetting : ModSetting<double?>
                 return false;
         }
     }
-}
 
-public sealed class StringSetting : ModSetting<string?>
-{
-    internal StringSetting(string name, string label, string description, string? @default)
-        : base(name, label, description, @default)
+    public override bool IsDefault
     {
+        get
+        {
+            if (Value == null || Default == null)
+                return Value == null && Default == null;
+
+            // Take 50% of the precision to ensure the value doesn't underflow and return true for non-default values.
+            double tolerance = (Precision ?? 0) / 2;
+            return Math.Abs(Value.Value - Default.Value) <= tolerance;
+        }
     }
 
-    internal override bool trySetFromJson(JsonElement raw)
+    protected override void OnValueChanged()
     {
-        if (raw.ValueKind != JsonValueKind.String) return false;
-        Value = raw.GetString();
-        return true;
+        OnPropertyChanged(nameof(HasValue));
+        OnPropertyChanged(nameof(ValueOrFallback));
     }
 }
 
@@ -152,6 +194,11 @@ public sealed class ChoiceSetting : ModSetting<string>
 
     public IReadOnlyList<string> Choices { get; }
 
+    private string? findChoice(string? candidate)
+    {
+        return Choices.FirstOrDefault(choice => string.Equals(choice, candidate, StringComparison.OrdinalIgnoreCase));
+    }
+
     protected override string Normalize(string value)
     {
         foreach (string choice in Choices)
@@ -163,7 +210,11 @@ public sealed class ChoiceSetting : ModSetting<string>
     internal override bool trySetFromJson(JsonElement raw)
     {
         if (raw.ValueKind != JsonValueKind.String) return false;
-        Value = raw.GetString()!;
+
+        string? choice = findChoice(raw.GetString());
+        if (choice == null) return false;
+
+        Value = choice;
         return true;
     }
 }

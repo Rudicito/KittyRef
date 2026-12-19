@@ -16,6 +16,11 @@ namespace KittyRef.Core.Models
         public string? Title { get; internal set; }
 
         /// <summary>
+        /// Return the title of the beatmap or fallback to the beatmap ID
+        /// </summary>
+        public string DisplayTitle => Title ?? $"#{BeatmapId}";
+
+        /// <summary>
         /// The ruleset set of the playlist item.
         /// </summary>
         public Ruleset Ruleset { get; internal set; }

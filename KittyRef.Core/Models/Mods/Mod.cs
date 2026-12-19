@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KittyRef.Core.Models.Mods
 {
@@ -51,5 +52,21 @@ namespace KittyRef.Core.Models.Mods
         /// Whether scores with this mod active can give performance points.
         /// </summary>
         public abstract bool Ranked { get; }
+
+        public Mod Clone() => (Mod)Activator.CreateInstance(GetType())!;
+
+        public bool AreIncompatible(Mod mod) => IncompatibleMods.Any(t => t.IsInstanceOfType(mod));
+
+        public bool AreCompatible(Mod mod) => !AreIncompatible(mod);
+
+        // public override bool Equals(object? obj)
+        // {
+        //     return obj is Mod mod && Acronym == mod.Acronym;
+        // }
+        //
+        // public override int GetHashCode()
+        // {
+        //     return Acronym.GetHashCode();
+        // }
     }
 }

@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components.Mods"
+             xmlns:mods="clr-namespace:KittyRef.Desktop.Views.Components.Mods"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="KittyRef.Desktop.Views.Components.Mods.ModsView"
+             x:DataType="components:ModsViewModel"
+             >
+    <StackPanel>
+        <CheckBox IsChecked="{Binding FreestyleEnabled}">
+            Freestyle
+        </CheckBox>
+
+        <TextBlock Text="Required mods" />
+        <mods:RequiredModsSelectionView DataContext="{Binding RequiredModsSelection}" />
+
+        <CheckBox IsChecked="{Binding FreeModsEnabled}">
+            Free mods
+        </CheckBox>
+        <mods:FreeModsSelectionView
+            DataContext="{Binding FreeModsSelection}"
+            IsVisible="{Binding $parent[UserControl].((components:ModsViewModel)DataContext)?.FreeModsEnabled}"
+            />
+    </StackPanel>
+</UserControl>
