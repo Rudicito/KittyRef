@@ -9,7 +9,7 @@ using KittyRef.Desktop.Room.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels.Components
 {
-    public partial class MatchControlViewModel : ViewModelBase, IDisposable
+    public partial class MatchControlViewModel : ObservableObject, IDisposable
     {
         private readonly IMatchController matchController;
 

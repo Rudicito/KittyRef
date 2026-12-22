@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using KittyRef.Core.Models;
 using KittyRef.Core.Models.Mods;
 
 namespace KittyRef.Desktop.ViewModels.Components.Mods
 {
-    public abstract partial class ModsSelection : ViewModelBase
+    public abstract partial class ModsSelection : ObservableObject
     {
         [ObservableProperty]
         public partial string ModsText { get; set; } = string.Empty;
@@ -21,14 +22,9 @@ namespace KittyRef.Desktop.ViewModels.Components.Mods
         private readonly List<Mod> selectedMods = new();
         public IReadOnlyList<Mod> SelectedMods => selectedMods;
 
-        private List<Mod> availableMods;
+        private List<Mod> availableMods = [];
 
         public event Action? SelectionChanged;
-
-        protected ModsSelection(IEnumerable<Mod> mods)
-        {
-            availableMods = mods.ToList();
-        }
 
         protected void SetAvailableMods(IEnumerable<Mod> mods)
         {

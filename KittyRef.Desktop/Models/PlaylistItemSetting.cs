@@ -4,12 +4,12 @@ using KittyRef.Core.Models.Mods;
 
 namespace KittyRef.Desktop.Models
 {
-    public class PlaylistItemChanges
+    public class PlaylistItemSetting
     {
-        public Ruleset Ruleset;
-        public int BeatmapId;
+        public Ruleset? Ruleset = null;
+        public int BeatmapId = -1;
         public IEnumerable<Mod> RequiredMods = [];
         public IEnumerable<Mod> AllowedMods = [];
-        public bool Freestyle;
+        public bool Freestyle = false;
     }
 }

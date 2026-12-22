@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using KittyRef.Desktop.ViewModels.Components;
 
 namespace KittyRef.Desktop.Views.Components
 {

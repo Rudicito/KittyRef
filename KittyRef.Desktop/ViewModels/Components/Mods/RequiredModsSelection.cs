@@ -9,11 +9,6 @@ namespace KittyRef.Desktop.ViewModels.Components.Mods
 {
     public class RequiredModsSelection : ModsSelection
     {
-        public RequiredModsSelection(Ruleset ruleset, bool freestyle)
-            : base(getAvailableMods(ruleset, freestyle))
-        {
-        }
-
         public void Update(Ruleset ruleset, bool freestyle)
             => SetAvailableMods(getAvailableMods(ruleset, freestyle));
 
