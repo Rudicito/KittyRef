@@ -8,7 +8,7 @@ using KittyRef.Core.Referee;
 
 namespace KittyRef.Desktop.Room.Interfaces
 {
-    public interface IPlaylistController : INotifyPropertyChanged
+    public interface IPlaylistController : IPlaylistLookupController, INotifyPropertyChanged
     {
         ObservableCollection<PlaylistItem> Playlist { get; }
 

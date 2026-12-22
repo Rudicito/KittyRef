@@ -15,23 +15,28 @@
         <!-- send request to know the ruleset? and check beatmap tittle? -->
         <Button />
 
-        <CheckBox Content="Convert"
-                  IsEnabled="{Binding CanConvert}"
-                  IsChecked="{Binding ConvertEnabled}" />
+        <Expander Header="Advanced">
+            <StackPanel>
+                <CheckBox Content="Convert"
+                          IsEnabled="{Binding CanConvert}"
+                          IsChecked="{Binding ConvertEnabled}"/>
 
-        <ComboBox IsVisible="{Binding ConvertEnabled}"
-                  ItemsSource="{Binding ConvertTargets}"
-                  SelectedItem="{Binding ConvertRuleset}" />
+                <TextBlock Text="Game mode"/>
+                <ComboBox IsVisible="{Binding ConvertEnabled}"
+                          ItemsSource="{Binding ConvertTargets}"
+                          SelectedItem="{Binding ConvertRuleset}"/>
 
-        <CheckBox IsChecked="{Binding FreestyleEnabled}"
-                  Content="Freestyle"/>
+                <CheckBox Content="Freestyle"
+                          IsChecked="{Binding FreestyleEnabled}"/>
+            </StackPanel>
+        </Expander>
 
         <TextBlock Text="Required mods" />
-        <mods:RequiredModsSelectionView DataContext="{Binding RequiredModsSelection}" />
+        <mods:RequiredModsSelectionView DataContext="{Binding RequiredModsSelection}"/>
 
-        <CheckBox IsChecked="{Binding FreeModsEnabled}">
-            Free mods
-        </CheckBox>
+        <CheckBox Content="Free mods"
+            IsChecked="{Binding FreeModsEnabled}"/>
+
         <mods:FreeModsSelectionView
             DataContext="{Binding FreeModsSelection}"
             IsVisible="{Binding $parent[UserControl].((modals:PlaylistItemModalViewModel)DataContext)?.FreeModsEnabled}"

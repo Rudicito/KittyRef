@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using KittyRef.Desktop.Models;
+using KittyRef.Desktop.Room.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels.Components.Modals
 {
@@ -8,7 +9,8 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
     {
         public override string Title => "Create Playlist Item";
 
-        public CreatePlaylistItemModalViewModel(Func<PlaylistItemSetting, Task<bool>> method) : base(null, method)
+        public CreatePlaylistItemModalViewModel(IPlaylistLookupController playlistLookupController,
+            Func<PlaylistItemSetting, Task<bool>> method) : base(playlistLookupController, null, method)
         {
         }
     }

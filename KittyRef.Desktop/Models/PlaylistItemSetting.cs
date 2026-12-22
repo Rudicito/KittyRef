@@ -6,7 +6,7 @@ namespace KittyRef.Desktop.Models
 {
     public class PlaylistItemSetting
     {
-        public Ruleset? Ruleset = null;
+        public Ruleset Ruleset;
         public int BeatmapId = -1;
         public IEnumerable<Mod> RequiredMods = [];
         public IEnumerable<Mod> AllowedMods = [];
