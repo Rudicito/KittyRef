@@ -55,6 +55,16 @@ namespace KittyRef.Core.Models.Mods
 
         public Mod Clone() => (Mod)Activator.CreateInstance(GetType())!;
 
+        public Mod CloneWithSettings()
+        {
+            var clone = Clone();
+
+            foreach (var (source, target) in Settings.Zip(clone.Settings))
+                target.copyValueFrom(source);
+
+            return clone;
+        }
+
         public bool AreIncompatible(Mod mod) => IncompatibleMods.Any(t => t.IsInstanceOfType(mod));
 
         public bool AreCompatible(Mod mod) => !AreIncompatible(mod);

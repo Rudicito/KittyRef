@@ -20,7 +20,7 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanConvert))]
-        public partial Ruleset Ruleset { get; set; }
+        public partial Ruleset? MapRuleset { get; set; }
 
         [ObservableProperty]
         public partial bool ConvertEnabled { get; set; } = false;
@@ -28,9 +28,9 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
         [ObservableProperty]
         public partial Ruleset? ConvertRuleset { get; set; }
 
-        public bool CanConvert => Ruleset == Ruleset.Osu;
+        public bool CanConvert => MapRuleset == Ruleset.Osu;
 
-        private Ruleset playedRuleset => ConvertRuleset ?? Ruleset;
+        private Ruleset? playedRuleset => ConvertRuleset ?? MapRuleset;
 
         [ObservableProperty]
         public partial bool FreestyleEnabled { get; set; } = false;
@@ -43,21 +43,18 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
             ConvertRuleset = value ? ConvertTargets[0] : null;
         }
 
-        partial void OnRulesetChanged(Ruleset value)
+        partial void OnMapRulesetChanged(Ruleset? value)
         {
-            RequiredModsSelection.Update(value, FreestyleEnabled);
-            FreeModsSelection.Update(value);
+            if (value == null) return;
+
+            RequiredModsSelection.Update(value.Value, FreestyleEnabled);
+            FreeModsSelection.Update(value.Value);
         }
 
         partial void OnFreestyleEnabledChanged(bool value)
         {
-            RequiredModsSelection.Update(playedRuleset, value);
-        }
-
-        private void updateMods()
-        {
-            RequiredModsSelection.Update(playedRuleset, FreestyleEnabled);
-            FreeModsSelection.Update(playedRuleset);
+            if (playedRuleset != null)
+                RequiredModsSelection.Update(playedRuleset.Value, value);
         }
 
         public RequiredModsSelection RequiredModsSelection { get; private set; }
@@ -76,8 +73,11 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
             }
 
             BeatmapId = playlistItemSetting.BeatmapId == -1 ? "" : playlistItemSetting.BeatmapId.ToString();
-            playedRuleset = playlistItemSetting.Ruleset;
+            MapRuleset = playlistItemSetting.Ruleset;
             FreestyleEnabled = playlistItemSetting.Freestyle;
+
+            RequiredModsSelection.SetMods(playlistItemSetting.RequiredMods);
+            FreeModsSelection.SetMods(playlistItemSetting.AllowedMods);
         }
 
         protected override bool Validate()
@@ -94,14 +94,16 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
             if (!Validate())
                 return;
 
-            Complete(new PlaylistItemSetting
+            var playlistItem = new PlaylistItemSetting
             {
                 Ruleset = playedRuleset,
                 BeatmapId = int.Parse(BeatmapId),
                 RequiredMods = RequiredModsSelection.SelectedMods,
                 AllowedMods = FreeModsSelection.SelectedMods,
                 Freestyle = FreeModsEnabled
-            });
+            };
+
+            //todo: send request and leave the modal
         }
     }
 }
