@@ -1,4 +1,6 @@
+using System;
 using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KittyRef.Core.Models;
@@ -10,6 +12,7 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
 {
     public abstract partial class PlaylistItemModalViewModel : ValidatorModalViewModel
     {
+        public Func<PlaylistItemSetting, Task<bool>> Method { get; }
         public Ruleset[] ConvertTargets { get; } = [Ruleset.Taiko, Ruleset.Catch, Ruleset.Mania];
 
         [ObservableProperty]
@@ -60,8 +63,10 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
         public RequiredModsSelection RequiredModsSelection { get; private set; }
         public FreeModsSelection FreeModsSelection { get; private set; }
 
-        public PlaylistItemModalViewModel(PlaylistItemSetting? playlistItemSetting)
+        public PlaylistItemModalViewModel(PlaylistItemSetting? playlistItemSetting,
+            Func<PlaylistItemSetting, Task<bool>> method)
         {
+            Method = method;
             playlistItemSetting ??= new PlaylistItemSetting();
 
             RequiredModsSelection = new RequiredModsSelection();
@@ -89,9 +94,13 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
         }
 
         [RelayCommand]
-        public void Confirm()
+        public async Task Confirm()
         {
             if (!Validate())
+                return;
+
+            // We don't want that
+            if (playedRuleset == null)
                 return;
 
             var playlistItem = new PlaylistItemSetting
@@ -103,7 +112,9 @@ namespace KittyRef.Desktop.ViewModels.Components.Modals
                 Freestyle = FreeModsEnabled
             };
 
-            //todo: send request and leave the modal
+            bool success = await Method.Invoke(playlistItem);
+            if (success)
+                Close();
         }
     }
 }
