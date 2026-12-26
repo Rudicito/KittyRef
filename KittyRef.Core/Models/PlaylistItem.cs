@@ -26,6 +26,16 @@ namespace KittyRef.Core.Models
         public Ruleset Ruleset { get; internal set; }
 
         /// <summary>
+        /// The original ruleset set of the playlist item.
+        /// </summary>
+        public Ruleset OriginalRuleset { get; internal set; }
+
+        /// <summary>
+        /// Is the beatmap converted?
+        /// </summary>
+        public bool IsConverted => OriginalRuleset != Ruleset;
+
+        /// <summary>
         /// The ID of the beatmap of the playlist item.
         /// </summary>
         public int BeatmapId { get; internal set; }

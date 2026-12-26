@@ -5,15 +5,15 @@ using KittyRef.Desktop.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ObservableObject
 {
     [ObservableProperty]
-    public partial ObservableObject? Page { get; set; }
+    public partial CommunityToolkit.Mvvm.ComponentModel.ObservableObject? Page { get; set; }
 
     [ObservableProperty]
     public partial IModal? Modal { get; set; }
 
-    public void ChangePage(ObservableObject newPage)
+    public void ChangePage(CommunityToolkit.Mvvm.ComponentModel.ObservableObject newPage)
     {
         Page = newPage;
     }
@@ -40,7 +40,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    public void CloseModal()   => Modal?.Dispose();
+    public void CloseModal() => Modal?.Dispose();
 
     [RelayCommand]
     private void tryClose() => Modal?.TryClose();

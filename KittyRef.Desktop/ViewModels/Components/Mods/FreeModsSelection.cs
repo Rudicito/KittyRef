@@ -13,17 +13,13 @@ namespace KittyRef.Desktop.ViewModels.Components.Mods
         private readonly RequiredModsSelection requiredModsSelection;
         private IReadOnlyList<Mod> requiredSelectedMods => requiredModsSelection.SelectedMods;
 
-        public FreeModsSelection(Ruleset ruleset, RequiredModsSelection requiredModsSelection)
-            : base(getAvailableMods(ruleset))
+        public FreeModsSelection(RequiredModsSelection requiredModsSelection)
         {
             this.requiredModsSelection = requiredModsSelection;
             requiredModsSelection.SelectionChanged += RequiredModsSelectionOnSelectionChanged;
         }
 
-        private void RequiredModsSelectionOnSelectionChanged()
-        {
-            Refresh();
-        }
+        private void RequiredModsSelectionOnSelectionChanged() => Refresh();
 
         public void Update(Ruleset ruleset)
             => SetAvailableMods(getAvailableMods(ruleset));

@@ -9,7 +9,7 @@ namespace KittyRef.Core.Referee.Models.Mapping
         public static Player FromDto(this PlayerDto dto, Ruleset? ruleset = null)
         {
             ruleset ??= Ruleset.Osu;
-            ruleset = dto.Style.RulesetId != null ? RulesetMapping.ToRuleset(dto.Style.RulesetId.Value) : ruleset;
+            ruleset = dto.Style.RulesetId != null ? RulesetMapping.ToRulesetFromInt(dto.Style.RulesetId.Value) : ruleset;
 
             return new Player
             {

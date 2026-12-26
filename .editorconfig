@@ -15,6 +15,7 @@ insert_final_newline = true
 indent_style = space
 indent_size = 4
 trim_trailing_whitespace = true
+resharper_unused_parameter_in_partial_method_highlighting = none
 
 # temporary workaround for https://youtrack.jetbrains.com/issue/RIDER-130051/Cannot-resolve-symbol-inspections-incorrectly-firing-for-xmldoc-protected-member-references
 resharper_c_sharp_warnings_cs1574_cs1584_cs1581_cs1580_highlighting = hint

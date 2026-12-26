@@ -8,7 +8,7 @@ namespace KittyRef.Core.Referee.Models.Mapping
     {
         public static PlaylistItem FromDto(this PlaylistItemDto dto)
         {
-            var ruleset = RulesetMapping.ToRuleset(dto.RulesetId);
+            var ruleset = RulesetMapping.ToRulesetFromInt(dto.RulesetId);
             return new PlaylistItem
             {
                 PlaylistItemId = dto.PlaylistItemId,

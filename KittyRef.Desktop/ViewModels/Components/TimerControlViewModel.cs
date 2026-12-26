@@ -7,7 +7,7 @@ using KittyRef.Desktop.Room.Interfaces;
 
 namespace KittyRef.Desktop.ViewModels.Components
 {
-    public partial class TimerControlViewModel : ViewModelBase, IDisposable
+    public partial class TimerControlViewModel : ObservableObject, IDisposable
     {
         private readonly ITimerController timerController;
 

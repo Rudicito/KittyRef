@@ -5,7 +5,7 @@ namespace KittyRef.Core.Referee.Models.Mapping
 {
     public static class RulesetMapping
     {
-        public static Ruleset ToRuleset(int rulesetId)
+        public static Ruleset ToRulesetFromInt(int rulesetId)
         {
             return rulesetId switch
             {
@@ -17,7 +17,19 @@ namespace KittyRef.Core.Referee.Models.Mapping
             };
         }
 
-        public static int FromRuleset(Ruleset ruleset)
+        public static Ruleset ToRulesetFromOsuNet(this osu.NET.Enums.Ruleset ruleset)
+        {
+            return ruleset switch
+            {
+                osu.NET.Enums.Ruleset.Osu => Ruleset.Osu,
+                osu.NET.Enums.Ruleset.Taiko => Ruleset.Taiko,
+                osu.NET.Enums.Ruleset.Catch=> Ruleset.Catch,
+                osu.NET.Enums.Ruleset.Mania => Ruleset.Mania,
+                _ => throw new ArgumentException($"Invalid ruleset enum from osu.NET provided : {ruleset}")
+            };
+        }
+
+        public static int FromRuleset(this Ruleset ruleset)
         {
             return ruleset switch
             {

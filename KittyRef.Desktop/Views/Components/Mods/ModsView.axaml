@@ -2,26 +2,44 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:components="clr-namespace:KittyRef.Desktop.ViewModels.Components.Mods"
              xmlns:mods="clr-namespace:KittyRef.Desktop.Views.Components.Mods"
+             xmlns:modals="clr-namespace:KittyRef.Desktop.ViewModels.Components.Modals"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="KittyRef.Desktop.Views.Components.Mods.ModsView"
-             x:DataType="components:ModsViewModel"
+             x:DataType="modals:PlaylistItemModalViewModel"
              >
     <StackPanel>
-        <CheckBox IsChecked="{Binding FreestyleEnabled}">
-            Freestyle
-        </CheckBox>
+        <TextBlock Text="Beatmap ID"/>
+        <TextBox Text="{Binding BeatmapId}"/>
+
+        <!-- send request to know the ruleset? and check beatmap tittle? -->
+        <Button />
+
+        <Expander Header="Advanced">
+            <StackPanel>
+                <CheckBox Content="Convert"
+                          IsEnabled="{Binding CanConvert}"
+                          IsChecked="{Binding ConvertEnabled}"/>
+
+                <TextBlock Text="Game mode"/>
+                <ComboBox IsVisible="{Binding ConvertEnabled}"
+                          ItemsSource="{Binding ConvertTargets}"
+                          SelectedItem="{Binding ConvertRuleset}"/>
+
+                <CheckBox Content="Freestyle"
+                          IsChecked="{Binding FreestyleEnabled}"/>
+            </StackPanel>
+        </Expander>
 
         <TextBlock Text="Required mods" />
-        <mods:RequiredModsSelectionView DataContext="{Binding RequiredModsSelection}" />
+        <mods:RequiredModsSelectionView DataContext="{Binding RequiredModsSelection}"/>
 
-        <CheckBox IsChecked="{Binding FreeModsEnabled}">
-            Free mods
-        </CheckBox>
+        <CheckBox Content="Free mods"
+            IsChecked="{Binding FreeModsEnabled}"/>
+
         <mods:FreeModsSelectionView
             DataContext="{Binding FreeModsSelection}"
-            IsVisible="{Binding $parent[UserControl].((components:ModsViewModel)DataContext)?.FreeModsEnabled}"
+            IsVisible="{Binding $parent[UserControl].((modals:PlaylistItemModalViewModel)DataContext)?.FreeModsEnabled}"
             />
     </StackPanel>
 </UserControl>

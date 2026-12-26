@@ -420,7 +420,7 @@ public class RoomManager : IDisposable
             var player = room.GetPlayer(e.UserId);
             if (player == null) return;
 
-            Ruleset? ruleset = e.RulesetId == null ? null : RulesetMapping.ToRuleset(e.RulesetId.Value);
+            Ruleset? ruleset = e.RulesetId == null ? null : RulesetMapping.ToRulesetFromInt(e.RulesetId.Value);
             int? beatmapId = e.BeatmapId;
 
             bool rulesetChanged = player.Ruleset != ruleset;
@@ -774,6 +774,7 @@ public class RoomManager : IDisposable
     private void populateBeatmap(PlaylistItem beatmap, BeatmapDto dto)
     {
         beatmap.Title = dto.Title;
+        beatmap.OriginalRuleset = dto.OriginalRuleset;
     }
 
     private void triggerUserChange(User user, Room room)

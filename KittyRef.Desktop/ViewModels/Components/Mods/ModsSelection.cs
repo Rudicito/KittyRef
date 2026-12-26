@@ -6,10 +6,19 @@ using KittyRef.Core.Models.Mods;
 
 namespace KittyRef.Desktop.ViewModels.Components.Mods
 {
-    public abstract partial class ModsSelection : ViewModelBase
+    public abstract partial class ModsSelection : ObservableObject
     {
-        [ObservableProperty]
-        public partial string ModsText { get; set; } = string.Empty;
+        private string modsText = string.Empty;
+
+        public string ModsText
+        {
+            get => modsText;
+            set
+            {
+                if (SetProperty(ref modsText, value))
+                    updateMods(value);
+            }
+        }
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasErrors), nameof(ErrorText))]
@@ -21,28 +30,31 @@ namespace KittyRef.Desktop.ViewModels.Components.Mods
         private readonly List<Mod> selectedMods = new();
         public IReadOnlyList<Mod> SelectedMods => selectedMods;
 
-        private List<Mod> availableMods;
+        private List<Mod> availableMods = [];
 
         public event Action? SelectionChanged;
-
-        protected ModsSelection(IEnumerable<Mod> mods)
-        {
-            availableMods = mods.ToList();
-        }
 
         protected void SetAvailableMods(IEnumerable<Mod> mods)
         {
             availableMods = mods.ToList();
-
-            selectedMods.Clear();
-            SelectionChanged?.Invoke();
-
             Refresh();
         }
 
-        partial void OnModsTextChanged(string value)
+        public void SetMods(IEnumerable<Mod> mods)
         {
-            updateMods(value);
+            var modsList = mods.ToList();
+
+            bool allAvailableMods = modsList.All(m =>
+                availableMods.Any(am => am.GetType() == m.GetType()));
+
+            if (!(allAvailableMods && ValidateMods(modsList).Count == 0))
+                return;
+
+            selectedMods.Clear();
+            selectedMods.AddRange(modsList.Select(m => m.CloneWithSettings()));
+
+            modsText = string.Join(" ", modsList.OrderBy(m => m.Acronym, StringComparer.InvariantCulture)
+                .Select(m => m.Acronym));
         }
 
         protected void Refresh() => updateMods(ModsText);
