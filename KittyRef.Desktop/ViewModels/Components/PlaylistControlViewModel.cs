@@ -26,7 +26,7 @@ namespace KittyRef.Desktop.ViewModels.Components
         [RelayCommand]
         private async Task editPlaylistItemSettings(PlaylistItem item)
         {
-            await modalHost.ShowModal(new EditPlaylistItemModalViewModel(item.FromModel(), async s
+            await modalHost.ShowModal(new EditPlaylistItemModalViewModel(playlistController, item.FromModel(), async s
                 => await playlistController.EditPlaylistItem(item.PlaylistItemId, s.Ruleset, s.BeatmapId, s.RequiredMods, s.AllowedMods, s.Freestyle))
             );
         }
@@ -34,7 +34,7 @@ namespace KittyRef.Desktop.ViewModels.Components
         [RelayCommand]
         private async Task createPlaylistItemSettings(PlaylistItem item)
         {
-            await modalHost.ShowModal(new CreatePlaylistItemModalViewModel(async s
+            await modalHost.ShowModal(new CreatePlaylistItemModalViewModel(playlistController, async s
                 => await playlistController.AddPlaylistItem(s.Ruleset, s.BeatmapId, s.RequiredMods, s.AllowedMods, s.Freestyle))
             );
         }

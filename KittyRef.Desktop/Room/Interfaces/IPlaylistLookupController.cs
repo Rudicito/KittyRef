@@ -5,6 +5,6 @@ namespace KittyRef.Desktop.Room.Interfaces
 {
     public interface IPlaylistLookupController
     {
-        Task<BeatmapDto> Lookup(int beatmapId);
+        Task<BeatmapDto?> Lookup(int beatmapId);
     }
 }

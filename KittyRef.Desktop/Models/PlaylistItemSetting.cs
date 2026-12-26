@@ -7,10 +7,11 @@ namespace KittyRef.Desktop.Models
     public class PlaylistItemSetting
     {
         public Ruleset Ruleset;
+        public Ruleset OriginalRuleset;
         public int BeatmapId = -1;
         public IEnumerable<Mod> RequiredMods = [];
         public IEnumerable<Mod> AllowedMods = [];
-        public bool Freestyle = false;
+        public bool Freestyle;
     }
 
     public static class PlaylistItemSettingExtensions
@@ -22,6 +23,7 @@ namespace KittyRef.Desktop.Models
             return new PlaylistItemSetting
             {
                 Ruleset = pi.Ruleset,
+                OriginalRuleset = pi.OriginalRuleset,
                 BeatmapId = pi.BeatmapId,
                 RequiredMods = pi.RequiredMods,
                 AllowedMods = pi.AllowedMods,
