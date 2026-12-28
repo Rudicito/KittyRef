@@ -150,7 +150,7 @@ public class RoomManager : IDisposable
                 UserId = (int)e.UserId
             };
 
-            room.players.Add(player);
+            room.addPlayer(player);
 
             var roomEvent = new RoomEvent("{0} joined the room", new UserRef((int)e.UserId));
             room.EventLog.add(roomEvent);
@@ -196,7 +196,7 @@ public class RoomManager : IDisposable
                 UserId = (int)e.BannedUserId,
             };
 
-            room.bannedUsers.Add(user);
+            room.addBannedUser(user);
 
             var roomEvent = new RoomEvent("{0} has been banned by {1}",
                 new UserRef((int)e.BannedUserId), new UserRef((int)e.BanningUserId));
@@ -288,21 +288,28 @@ public class RoomManager : IDisposable
                 roomEvents.Add(new RoomEvent(e.StateDto.Locked ? "Room locked" : "Room unlocked"));
 
             // Slots
-            int?[]? oldSlots = room.Slots;
+            var oldSlots = room.Slots;
             int?[]? newSlots = e.StateDto.Slots;
 
             if (oldSlots == null && newSlots != null)
                 roomEvents.Add(new RoomEvent("Slots enabled"));
             else if (oldSlots != null && newSlots == null)
                 roomEvents.Add(new RoomEvent("Slots disabled"));
-            else if (oldSlots != null && newSlots != null && !oldSlots.SequenceEqual(newSlots))
-                roomEvents.Add(new RoomEvent("Slots modified")); //todo: be more precised?
-
-            room.EventLog.add(roomEvents.ToArray());
+            else if (oldSlots != null && newSlots != null && oldSlots.Count != newSlots.Length)
+                roomEvents.Add(new RoomEvent($"Slots changed from {oldSlots.Count} to {newSlots.Length}"));
 
             room.Type = e.StateDto.Type;
             room.Locked = e.StateDto.Locked;
-            room.Slots = e.StateDto.Slots?.ToArray();
+            var moves = room.setSlots(newSlots);
+
+            var moveEvents = moves
+                .Select(m => new RoomEvent($"{{0}} moved from slot {m.FromSlot + 1} to slot {m.ToSlot + 1}", new UserRef(m.UserId)))
+                .ToList();
+
+            roomEvents.AddRange(moveEvents);
+            room.EventLog.add(roomEvents.ToArray());
+
+            loadUsers(room, moves.Select(m => m.UserId), null, roomEvents);
         });
     }
 
@@ -356,7 +363,7 @@ public class RoomManager : IDisposable
 
             if (playlistItem != null)
             {
-                room.playlist.Remove(playlistItem);
+                room.removePlaylistItem(playlistItem);
                 var roomEvent = new RoomEvent("Beatmap removed in the queue : {0}",
                     new BeatmapRef(playlistItem.BeatmapId));
                 room.EventLog.add(roomEvent);
@@ -384,12 +391,17 @@ public class RoomManager : IDisposable
         updateRoom(e.RoomId, room =>
         {
             var player = room.GetPlayer(e.UserId);
-            player?.Status = e.Status;
+
+            if (player != null)
+            {
+                player.Status = e.Status;
+                room.notifyChangedPlayer(player);
+            }
 
             var roomEvent = new RoomEvent($"{{0}} status changed to {e.Status}", new UserRef(e.UserId));
             room.EventLog.add(roomEvent);
 
-            loadUsers(room, [e.UserId], player != null ? [player] : null, [roomEvent]);
+            loadUsers(room, [e.UserId], null, [roomEvent]);
         });
     }
 
@@ -397,12 +409,22 @@ public class RoomManager : IDisposable
     {
         updateRoom(e.RoomId, room =>
         {
-            var ruleset = room.CurrentBeatmap?.Ruleset
-                          ?? throw new Exception("User mods changed while Beatmap queue empty.");
+            var ruleset = room.CurrentBeatmap?.Ruleset;
+
+            if (ruleset == null)
+            {
+                logger.LogWarning("User {UserId} changed their mods while the beatmap queue is empty in room {RoomId}", e.UserId, e.RoomId);
+                return;
+            }
 
             var player = room.GetPlayer(e.UserId);
-            var mods = e.UserMods.Select(m => m.FromDto(ruleset)).ToList();
-            player?.UserMods = mods;
+            var mods = e.UserMods.Select(m => m.FromDto(ruleset.Value)).ToList();
+
+            if (player != null)
+            {
+                player.UserMods = mods;
+                room.notifyChangedPlayer(player);
+            }
 
             var roomEvent = new RoomEvent($"{{0}} changed their mods to {mods.GetModsWithSettings()}",
                 new UserRef(e.UserId));
@@ -429,6 +451,7 @@ public class RoomManager : IDisposable
 
             player.Ruleset = ruleset;
             player.BeatmapId = beatmapId;
+            room.notifyChangedPlayer(player);
 
             bool showBeatmap = beatmapChanged && beatmapId != null;
             bool showRuleset = rulesetChanged && ruleset != null;
@@ -479,12 +502,18 @@ public class RoomManager : IDisposable
         updateRoom(e.RoomId, room =>
         {
             var player = room.GetPlayer(e.UserId);
-            player?.Team = e.Team;
+            if (player != null)
+            {
+                player.Team = e.Team;
+                room.notifyChangedPlayer(player);
+            }
 
-            var roomEvent = new RoomEvent($"{{0}} move to {e.Team} team",
+            var roomEvent = new RoomEvent($"{{0}} moved to {e.Team} team",
                 new UserRef(e.UserId));
 
-            loadUsers(room, [e.UserId], player != null ? [player] : null, [roomEvent]);
+            room.EventLog.add(roomEvent);
+
+            loadUsers(room, [e.UserId], null, [roomEvent]);
         });
     }
 

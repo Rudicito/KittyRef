@@ -89,15 +89,34 @@ public class Room : IDisposable
     /// <para>
     /// If the array is not <see langword="null"/>:
     /// <list type="bullet">
-    /// <item>The length of the array is equal to the number of slots in the room.</item>
-    /// <item>If a slot is empty, its corresponding entry in the array will be <see langword="null"/></item>.
-    /// <item>If a slot is not empty, its corresponding entry in the array will be the ID of the user occupying it.</item>
+    /// <item><see cref="RoomSlots.Count"/> is the number of slots in the room.</item>
+    /// <item>The indexer returns <see langword="null"/> for an empty slot, or the ID of the user occupying it.</item>
+    /// <item><see cref="RoomSlots.SlotOf"/> returns the slot of a user, or <see langword="null"/> if they have none.</item>
     /// </list>
     /// </para>
     /// </summary>
     /// <seealso cref="MakeRoomRequest.MaxParticipants"/>
     /// <seealso cref="Core.Referee.Models.Events.RoomSettingsChangedEvent.MaxParticipants"/>
-    public int?[]? Slots { get; internal set; }
+    public RoomSlots? Slots { get; private set; }
+
+    public event Action? SlotsChanged;
+    public event Action<PlayerMove>? PlayerMoved;
+
+    internal IReadOnlyList<PlayerMove> setSlots(int?[]? newSlots)
+    {
+        var old = Slots;
+        Slots = newSlots == null ? null : new RoomSlots(newSlots);
+
+        List<PlayerMove> moves = old != null && Slots != null
+            ? RoomSlots.GetMoves(old, Slots).ToList()
+            : [];
+
+        foreach (var move in moves)
+            PlayerMoved?.Invoke(move);
+
+        SlotsChanged?.Invoke();
+        return moves;
+    }
 
     /// <summary>
     /// The current queue mode of the room.
@@ -274,7 +293,7 @@ public class Room : IDisposable
         MaxParticipants = response.MaxParticipants;
         Type = response.StateDto.Type;
         Locked = response.StateDto.Locked;
-        Slots = response.StateDto.Slots;
+        Slots = response.StateDto.Slots == null ? null : new RoomSlots(response.StateDto.Slots);
         QueueMode = response.QueueMode;
         referees = response.Referees.Select(r => new Models.Referee{UserId = r.UserId}).ToList();
 
