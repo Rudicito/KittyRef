@@ -97,7 +97,26 @@ public class Room : IDisposable
     /// </summary>
     /// <seealso cref="MakeRoomRequest.MaxParticipants"/>
     /// <seealso cref="Core.Referee.Models.Events.RoomSettingsChangedEvent.MaxParticipants"/>
-    public int?[]? Slots { get; internal set; }
+    public RoomSlots? Slots { get; internal set; }
+
+    public event Action? SlotsChanged;
+    public event Action<PlayerMove>? PlayerMoved;
+
+    internal IReadOnlyList<PlayerMove> setSlots(int?[]? newSlots)
+    {
+        var old = Slots;
+        Slots = newSlots == null ? null : new RoomSlots(newSlots);
+
+        List<PlayerMove> moves = old != null && Slots != null
+            ? RoomSlots.GetMoves(old, Slots).ToList()
+            : [];
+
+        foreach (var move in moves)
+            PlayerMoved?.Invoke(move);
+
+        SlotsChanged?.Invoke();
+        return moves;
+    }
 
     /// <summary>
     /// The current queue mode of the room.
@@ -274,7 +293,7 @@ public class Room : IDisposable
         MaxParticipants = response.MaxParticipants;
         Type = response.StateDto.Type;
         Locked = response.StateDto.Locked;
-        Slots = response.StateDto.Slots;
+        Slots = response.StateDto.Slots == null ? null : new RoomSlots(response.StateDto.Slots);
         QueueMode = response.QueueMode;
         referees = response.Referees.Select(r => new Models.Referee{UserId = r.UserId}).ToList();
 
