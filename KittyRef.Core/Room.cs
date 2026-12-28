@@ -89,15 +89,15 @@ public class Room : IDisposable
     /// <para>
     /// If the array is not <see langword="null"/>:
     /// <list type="bullet">
-    /// <item>The length of the array is equal to the number of slots in the room.</item>
-    /// <item>If a slot is empty, its corresponding entry in the array will be <see langword="null"/></item>.
-    /// <item>If a slot is not empty, its corresponding entry in the array will be the ID of the user occupying it.</item>
+    /// <item><see cref="RoomSlots.Count"/> is the number of slots in the room.</item>
+    /// <item>The indexer returns <see langword="null"/> for an empty slot, or the ID of the user occupying it.</item>
+    /// <item><see cref="RoomSlots.SlotOf"/> returns the slot of a user, or <see langword="null"/> if they have none.</item>
     /// </list>
     /// </para>
     /// </summary>
     /// <seealso cref="MakeRoomRequest.MaxParticipants"/>
     /// <seealso cref="Core.Referee.Models.Events.RoomSettingsChangedEvent.MaxParticipants"/>
-    public RoomSlots? Slots { get; internal set; }
+    public RoomSlots? Slots { get; private set; }
 
     public event Action? SlotsChanged;
     public event Action<PlayerMove>? PlayerMoved;
